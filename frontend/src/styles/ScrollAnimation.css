@@ -8,6 +8,7 @@
 .hero-scroll-container {
   position: relative;
   width: 100%;
+  max-width: none;
   height: 380vh; /* Paced scroll duration for 120-frame royal darbar animation */
   background-color: #120202;
 }
@@ -17,7 +18,9 @@
   top: 0;
   left: 0;
   width: 100%;
+  max-width: none;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -34,7 +37,7 @@
   height: 100%;
   display: block;
   z-index: 2;
-  image-rendering: -webkit-optimize-contrast;
+  image-rendering: auto;
 }
 
 /* Subtle Ambient Palace Vignette */

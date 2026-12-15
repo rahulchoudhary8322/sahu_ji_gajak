@@ -99,6 +99,9 @@ export default function ScrollAnimation() {
       // =========================================================================
       // 1. MOBILE PHONE: NATIVE 720x1280 PORTRAIT FRAMES
       // =========================================================================
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
       const frameW = img.naturalWidth || 720;
       const frameH = img.naturalHeight || 1280;
       const scale = Math.max(actualWidth / frameW, actualHeight / frameH);
@@ -121,39 +124,66 @@ export default function ScrollAnimation() {
     }
 
     // =========================================================================
-    // 2. LAPTOP / DESKTOP & TABLET: NEW 120-FRAME 1280x720 (16:9) ANIMATION
-    //    Proportional contain scaling preserves full composition (throne,
-    //    elephants, logo, and all 8 product tins) centered without cropping.
+    // 2. LAPTOP / DESKTOP & TABLET: 120-FRAME 1280x720 (16:9) ANIMATION
+    //    Full-width responsive rendering with high-quality smoothing and
+    //    zero unwanted side gaps.
     // =========================================================================
-    const bgGrad = ctx.createRadialGradient(
-      actualWidth / 2,
-      actualHeight / 2,
-      Math.min(actualWidth, actualHeight) * 0.1,
-      actualWidth / 2,
-      actualHeight / 2,
-      Math.max(actualWidth, actualHeight) * 0.75
-    );
-    bgGrad.addColorStop(0, '#260505');
-    bgGrad.addColorStop(0.65, '#160202');
-    bgGrad.addColorStop(1, '#0e0101');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, actualWidth, actualHeight);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     const frameW = img.naturalWidth || 1280;
     const frameH = img.naturalHeight || 720;
-    const scale = Math.min(actualWidth / frameW, actualHeight / frameH);
-    const drawW = frameW * scale;
-    const drawH = frameH * scale;
-    const drawX = (actualWidth - drawW) / 2;
-    const drawY = (actualHeight - drawH) / 2;
+    const canvasAspect = actualWidth / Math.max(1, actualHeight);
 
-    ctx.drawImage(
-      img,
-      Math.round(drawX),
-      Math.round(drawY),
-      Math.round(drawW),
-      Math.round(drawH)
-    );
+    if (canvasAspect >= 1.25) {
+      // Landscape Desktop, Laptop, Large Screen & Landscape Tablet:
+      // Full-bleed cover scaling removes left/right/top/bottom gaps while preserving aspect ratio.
+      // When wider than 16:9, bias vertical crop slightly toward top (behind fixed navbar)
+      // so all 8 product tins along the bottom remain clearly visible.
+      const scale = Math.max(actualWidth / frameW, actualHeight / frameH);
+      const drawW = frameW * scale;
+      const drawH = frameH * scale;
+      const drawX = (actualWidth - drawW) / 2;
+      const drawY = drawH > actualHeight
+        ? (actualHeight - drawH) * 0.68
+        : (actualHeight - drawH) / 2;
+
+      ctx.drawImage(
+        img,
+        Math.round(drawX),
+        Math.round(drawY),
+        Math.round(drawW),
+        Math.round(drawH)
+      );
+    } else {
+      // Portrait / Tall Tablet (< 1.25 aspect ratio):
+      // Fill full viewport with blurred ambient frame backdrop (no black bars),
+      // then render the sharp 16:9 composition at 100% width without cropping elephants or tins.
+      const bgScale = Math.max(actualWidth / frameW, actualHeight / frameH);
+      const bgW = frameW * bgScale;
+      const bgH = frameH * bgScale;
+      const bgX = (actualWidth - bgW) / 2;
+      const bgY = (actualHeight - bgH) / 2;
+
+      ctx.save();
+      ctx.filter = 'blur(24px) brightness(0.42)';
+      ctx.drawImage(img, Math.round(bgX), Math.round(bgY), Math.round(bgW), Math.round(bgH));
+      ctx.restore();
+
+      const overlayGrad = ctx.createLinearGradient(0, 0, 0, actualHeight);
+      overlayGrad.addColorStop(0, 'rgba(18, 2, 2, 0.55)');
+      overlayGrad.addColorStop(0.5, 'rgba(18, 2, 2, 0.15)');
+      overlayGrad.addColorStop(1, 'rgba(18, 2, 2, 0.65)');
+      ctx.fillStyle = overlayGrad;
+      ctx.fillRect(0, 0, actualWidth, actualHeight);
+
+      const fgScale = actualWidth / frameW;
+      const fgW = actualWidth;
+      const fgH = frameH * fgScale;
+      const fgY = (actualHeight - fgH) / 2;
+
+      ctx.drawImage(img, 0, Math.round(fgY), Math.round(fgW), Math.round(fgH));
+    }
 
     lastRenderedIndexRef.current = clampedIndex;
     hasRenderedInitialRef.current = true;
