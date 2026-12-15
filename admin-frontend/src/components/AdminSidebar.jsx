@@ -24,7 +24,9 @@ export default function AdminSidebar({
   return (
     <aside className={`admin-sidebar ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-brand">
-        <div className="brand-emblem">👑</div>
+        <div className="brand-emblem">
+          <img src="./royal-logo-badge.png" alt="Sahu Ji Gajak" className="brand-emblem-img" />
+        </div>
         <div className="brand-text">
           <h1>Sahu Ji</h1>
           <span>Gajak Darbar</span>

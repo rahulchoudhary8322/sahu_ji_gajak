@@ -519,7 +519,14 @@ export default function Navbar({
         <div className="mobile-drawer-overlay" onClick={() => setMobileMenuOpen(false)}>
           <div className="mobile-drawer-panel" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-header">
-              <span className="drawer-title">SAHU JI GAJAK</span>
+              <div className="drawer-brand-wrap">
+                <img
+                  src="/assets/royal-logo-badge.png"
+                  alt="Sahu Ji Gajak"
+                  className="drawer-logo-img"
+                />
+                <span className="drawer-title">SAHU JI GAJAK</span>
+              </div>
               <button
                 className="drawer-close-btn"
                 onClick={() => setMobileMenuOpen(false)}

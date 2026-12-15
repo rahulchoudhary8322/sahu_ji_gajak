@@ -32,31 +32,11 @@ export default function Footer({ onOpenPolicy }) {
           {/* COLUMN 1: BRAND LOGO & SOCIAL */}
           <div className="footer-col footer-col-brand">
             <div className="footer-logo-badge">
-              <div className="footer-crown">
-                <svg viewBox="0 0 80 32" fill="none">
-                  <path d="M10 28 L16 10 L30 18 L40 4 L50 18 L64 10 L70 28 Z" fill="url(#footerGoldGrad)" stroke="#FFE89E" strokeWidth="1" />
-                  <rect x="12" y="28" width="56" height="4" rx="1.5" fill="url(#footerGoldGrad)" />
-                  <circle cx="40" cy="4" r="2.5" fill="#FFE89E" />
-                  <circle cx="16" cy="10" r="2" fill="#D32F2F" />
-                  <circle cx="64" cy="10" r="2" fill="#D32F2F" />
-                  <defs>
-                    <linearGradient id="footerGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#FFF2B8" />
-                      <stop offset="50%" stopColor="#F5C65B" />
-                      <stop offset="100%" stopColor="#D4A33D" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-
-              <div className="footer-brand-plaque">
-                <div className="footer-brand-title">Sahu Ji</div>
-                <div className="footer-flourish-row">
-                  <span className="mini-line" />
-                  <span className="footer-brand-sub">Gajak</span>
-                  <span className="mini-line" />
-                </div>
-              </div>
+              <img
+                src="/assets/royal-logo-badge.png"
+                alt="Sahu Ji Gajak - विरासत राजस्थान री"
+                className="footer-emblem-img"
+              />
             </div>
 
             <p className="footer-brand-tagline">

@@ -8,7 +8,7 @@
 .hero-scroll-container {
   position: relative;
   width: 100%;
-  height: 500vh; /* Delivers silky-smooth scroll pacing for 269 frames */
+  height: 380vh; /* Paced scroll duration for 120-frame royal darbar animation */
   background-color: #120202;
 }
 
@@ -222,7 +222,29 @@
 }
 
 /* ================= RESPONSIVE ADJUSTMENTS ================= */
-@media (max-width: 768px) {
+/* Tablet Adjustments (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .hero-scroll-container {
+    height: 350vh;
+  }
+  .royal-loader-hud {
+    bottom: 136px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .scroll-prompt-wrapper {
+    bottom: 28px;
+  }
+  .scroll-prompt-pill {
+    padding: 9px 20px;
+  }
+  .scroll-prompt-text {
+    font-size: 12px;
+  }
+}
+
+/* Mobile Adjustments (strictly preserved for mobile devices < 768px) */
+@media (max-width: 767px) {
   .hero-scroll-container {
     height: 420vh;
   }

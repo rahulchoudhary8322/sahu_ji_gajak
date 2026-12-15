@@ -46,7 +46,9 @@ export default function AdminLogin({ onLoginSuccess }) {
     <div className="login-screen-wrapper">
       <div className="login-card">
         <div className="login-header">
-          <div className="login-emblem">👑</div>
+          <div className="login-emblem">
+            <img src="./royal-logo-badge.png" alt="Sahu Ji Gajak" className="login-emblem-img" />
+          </div>
           <h1 className="login-title">SAHU JI GAJAK</h1>
           <p className="login-subtitle">Royal Operations & E-Commerce Darbar</p>
         </div>

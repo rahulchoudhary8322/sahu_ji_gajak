@@ -86,8 +86,16 @@
 .footer-logo-badge {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 14px;
+}
+
+.footer-emblem-img {
+  height: 110px;
+  width: auto;
+  max-width: 195px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 12px rgba(212, 163, 61, 0.35));
 }
 
 .footer-crown {

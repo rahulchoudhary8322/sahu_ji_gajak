@@ -35,7 +35,9 @@ export default function PrintDocumentsModal({ order, documentType, onClose }) {
           {/* Header */}
           <div className="print-header">
             <div className="print-brand">
-              <div className="print-emblem">👑</div>
+              <div className="print-emblem">
+                <img src="./royal-logo-badge.png" alt="Sahu Ji Gajak" className="print-emblem-img" />
+              </div>
               <div className="print-brand-info">
                 <h1>SAHU JI GAJAK</h1>
                 <p>Purveyors of Royal Sweets & Traditional Winter Delicacies</p>

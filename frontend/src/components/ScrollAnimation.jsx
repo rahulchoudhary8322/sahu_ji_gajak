@@ -1,22 +1,29 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import '../styles/ScrollAnimation.css';
 
-const DESKTOP_FRAMES = 269;
-const MOBILE_FRAMES = 199;
-const CONCURRENT_DOWNLOAD_LIMIT = 16;
+const DESKTOP_FRAMES = 120;
+const MOBILE_FRAMES = 121;
+const CONCURRENT_DOWNLOAD_LIMIT = 8;
 
 const checkIsMobile = () => {
   if (typeof window === 'undefined') return false;
-  return window.innerWidth <= 768 || (window.innerWidth / window.innerHeight < 1.0);
+  // Mobile phones (< 768px width, or short phone landscape < 500px height).
+  // Tablets (>= 768px width in portrait or landscape) and Desktops use the 120-frame animation.
+  return window.innerWidth < 768 || (window.innerHeight < 500 && window.innerWidth < 950);
 };
 
 export default function ScrollAnimation() {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const scrollPromptRef = useRef(null);
+  const progressBarFillRef = useRef(null);
 
-  // Separate caches for desktop (1920x1080) and mobile (1080x1920) frames
+  // Separate caches for desktop/tablet (120 frames, 1280x720) and mobile (121 frames, 720x1280)
   const desktopImagesRef = useRef(new Array(DESKTOP_FRAMES));
   const mobileImagesRef = useRef(new Array(MOBILE_FRAMES));
+  const desktopStartedRef = useRef(new Array(DESKTOP_FRAMES).fill(false));
+  const mobileStartedRef = useRef(new Array(MOBILE_FRAMES).fill(false));
+  const onFrameLoadedCallbackRef = useRef({ mobile: null, desktop: null });
 
   const [isMobile, setIsMobile] = useState(checkIsMobile);
   const isMobileRef = useRef(isMobile);
@@ -24,24 +31,24 @@ export default function ScrollAnimation() {
 
   const targetFrameRef = useRef(0);
   const currentFrameRef = useRef(0);
+  const scrollProgressRef = useRef(0);
   const animFrameIdRef = useRef(null);
   const lastRenderedIndexRef = useRef(-1);
   const hasRenderedInitialRef = useRef(false);
 
   const [loadProgress, setLoadProgress] = useState(0);
   const [allLoaded, setAllLoaded] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   // Helper to format frame filename
   const getFrameSrc = useCallback((index, forMobile) => {
     const frameNum = String(index + 1).padStart(3, '0');
     if (forMobile) {
-      return `/mobile-frames/frame-${frameNum}.jpg`;
+      return `/mobile-frames/frames/ezgif-frame-${frameNum}.jpg`;
     }
-    return `/frames/ezgif-frame-${frameNum}.jpg`;
+    return `/hero-frames/ezgif-frame-${frameNum}.jpg`;
   }, []);
 
-  // Render a specific frame on the canvas with cover sizing
+  // Render a specific frame on the canvas
   const renderFrame = useCallback((frameIndex) => {
     const canvas = canvasRef.current;
     if (!canvas) return false;
@@ -60,23 +67,20 @@ export default function ScrollAnimation() {
       canvas.height = actualHeight;
     }
 
-    const isPortraitMobile = canvasWidth <= 768 || (canvasWidth / canvasHeight < 1.0);
-    const activeImages = (isPortraitMobile ? mobileImagesRef : desktopImagesRef).current;
-    const total = isPortraitMobile ? MOBILE_FRAMES : DESKTOP_FRAMES;
-
+    const mobileMode = checkIsMobile();
+    const activeImages = (mobileMode ? mobileImagesRef : desktopImagesRef).current;
+    const total = mobileMode ? MOBILE_FRAMES : DESKTOP_FRAMES;
     const clampedIndex = Math.min(total - 1, Math.max(0, frameIndex));
 
-    // Retrieve target image or nearest loaded fallback
+    // Retrieve target image or nearest loaded fallback to avoid black/blank frames
     let img = activeImages[clampedIndex];
     if (!img || !img.complete || img.naturalWidth === 0) {
-      // Find nearest loaded frame backward
       for (let i = clampedIndex - 1; i >= 0; i--) {
         if (activeImages[i]?.complete && activeImages[i].naturalWidth > 0) {
           img = activeImages[i];
           break;
         }
       }
-      // If none backward, look forward
       if (!img) {
         for (let i = clampedIndex + 1; i < total; i++) {
           if (activeImages[i]?.complete && activeImages[i].naturalWidth > 0) {
@@ -91,14 +95,15 @@ export default function ScrollAnimation() {
       return false;
     }
 
-    if (isPortraitMobile) {
+    if (mobileMode) {
       // =========================================================================
-      // 1. MOBILE PHONE: NATIVE 1080x1920 PORTRAIT FRAMES (CLIENT PROVIDED)
-      //    100% full screen height, zero black bars, true elephant video walk!
+      // 1. MOBILE PHONE: NATIVE 720x1280 PORTRAIT FRAMES
       // =========================================================================
-      const scale = Math.max(actualWidth / 1080, actualHeight / 1920);
-      const drawW = 1080 * scale;
-      const drawH = 1920 * scale;
+      const frameW = img.naturalWidth || 720;
+      const frameH = img.naturalHeight || 1280;
+      const scale = Math.max(actualWidth / frameW, actualHeight / frameH);
+      const drawW = frameW * scale;
+      const drawH = frameH * scale;
       const drawX = (actualWidth - drawW) / 2;
       const drawY = (actualHeight - drawH) / 2;
 
@@ -116,11 +121,29 @@ export default function ScrollAnimation() {
     }
 
     // =========================================================================
-    // 2. LAPTOP / DESKTOP: 100% ORIGINAL 1920x1080 FRAMES (UNTOUCHED!)
+    // 2. LAPTOP / DESKTOP & TABLET: NEW 120-FRAME 1280x720 (16:9) ANIMATION
+    //    Proportional contain scaling preserves full composition (throne,
+    //    elephants, logo, and all 8 product tins) centered without cropping.
     // =========================================================================
-    const scale = Math.max(actualWidth / 1920, actualHeight / 1080);
-    const drawW = 1920 * scale;
-    const drawH = 1080 * scale;
+    const bgGrad = ctx.createRadialGradient(
+      actualWidth / 2,
+      actualHeight / 2,
+      Math.min(actualWidth, actualHeight) * 0.1,
+      actualWidth / 2,
+      actualHeight / 2,
+      Math.max(actualWidth, actualHeight) * 0.75
+    );
+    bgGrad.addColorStop(0, '#260505');
+    bgGrad.addColorStop(0.65, '#160202');
+    bgGrad.addColorStop(1, '#0e0101');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, actualWidth, actualHeight);
+
+    const frameW = img.naturalWidth || 1280;
+    const frameH = img.naturalHeight || 720;
+    const scale = Math.min(actualWidth / frameW, actualHeight / frameH);
+    const drawW = frameW * scale;
+    const drawH = frameH * scale;
     const drawX = (actualWidth - drawW) / 2;
     const drawY = (actualHeight - drawH) / 2;
 
@@ -137,108 +160,191 @@ export default function ScrollAnimation() {
     return true;
   }, []);
 
-  // Preloading sequence for active mode
+  // Intelligent preloading sequence with priority window around active scroll position
   useEffect(() => {
     let isCancelled = false;
     let loadedCount = 0;
+    let lastReportedPercent = 0;
     const activeIsMobile = isMobile;
+    const modeKey = activeIsMobile ? 'mobile' : 'desktop';
     const totalFrames = activeIsMobile ? MOBILE_FRAMES : DESKTOP_FRAMES;
     const activeImages = (activeIsMobile ? mobileImagesRef : desktopImagesRef).current;
+    const startedFlags = (activeIsMobile ? mobileStartedRef : desktopStartedRef).current;
+    const completedFlags = new Array(totalFrames).fill(false);
 
-    setLoadProgress(0);
-    setAllLoaded(false);
+    lastRenderedIndexRef.current = -1;
+    hasRenderedInitialRef.current = false;
 
-    // 1. Instantly preload Frame 001 for zero-wait display
-    const firstImg = new Image();
-    firstImg.onload = () => {
-      activeImages[0] = firstImg;
-      loadedCount++;
-      renderFrame(0);
-    };
-    firstImg.onerror = () => {
-      console.error(`Failed to load initial frame 001 (${activeIsMobile ? 'mobile' : 'desktop'})`);
-    };
-    firstImg.src = getFrameSrc(0, activeIsMobile);
+    // Reset startedFlags cleanly based on genuinely loaded frames so StrictMode remounts never leak uncounted frames
+    let alreadyCached = 0;
+    for (let i = 0; i < totalFrames; i++) {
+      const isDone = Boolean(activeImages[i]?.complete && activeImages[i].naturalWidth > 0);
+      startedFlags[i] = isDone;
+      completedFlags[i] = isDone;
+      if (isDone) {
+        alreadyCached++;
+      }
+    }
+    loadedCount = alreadyCached;
 
-    // If already cached in browser memory, render immediately
-    if (firstImg.complete && firstImg.naturalWidth > 0) {
-      activeImages[0] = firstImg;
-      renderFrame(0);
+    if (alreadyCached >= totalFrames) {
+      setLoadProgress(100);
+      setAllLoaded(true);
+      renderFrame(Math.round(currentFrameRef.current));
+      return () => {
+        isCancelled = true;
+      };
     }
 
-    // 2. Queue remaining frames with concurrent worker pool
-    let currentIndex = 1;
+    setLoadProgress(Math.round((loadedCount / totalFrames) * 100));
+    setAllLoaded(false);
+
     let activeWorkers = 0;
+    let seqCursor = 1;
+
+    const recordFrameLoaded = (indexToLoad, img) => {
+      if (isCancelled || completedFlags[indexToLoad]) return;
+      completedFlags[indexToLoad] = true;
+      activeImages[indexToLoad] = img;
+      loadedCount++;
+
+      const percent = Math.min(100, Math.round((loadedCount / totalFrames) * 100));
+      if (percent >= lastReportedPercent + 3 || loadedCount >= totalFrames) {
+        lastReportedPercent = percent;
+        setLoadProgress(percent);
+      }
+
+      if (!hasRenderedInitialRef.current || Math.round(currentFrameRef.current) === indexToLoad) {
+        renderFrame(Math.round(currentFrameRef.current));
+      }
+
+      if (loadedCount >= totalFrames) {
+        setLoadProgress(100);
+        setAllLoaded(true);
+      }
+    };
+
+    onFrameLoadedCallbackRef.current[modeKey] = recordFrameLoaded;
+
+    const pickNextIndex = () => {
+      // 1. Prioritize frames in a sliding window ahead/behind current scroll target
+      const target = Math.min(totalFrames - 1, Math.max(0, targetFrameRef.current));
+      for (let offset = 0; offset <= 14; offset++) {
+        const ahead = target + offset;
+        if (ahead < totalFrames && !startedFlags[ahead]) return ahead;
+        if (offset > 0 && offset <= 4) {
+          const behind = target - offset;
+          if (behind >= 0 && !startedFlags[behind]) return behind;
+        }
+      }
+
+      // 2. Otherwise pick next unstarted sequential frame
+      while (seqCursor < totalFrames && startedFlags[seqCursor]) {
+        seqCursor++;
+      }
+      if (seqCursor < totalFrames) {
+        return seqCursor++;
+      }
+      return -1;
+    };
 
     const loadNext = () => {
       if (isCancelled) return;
 
-      while (activeWorkers < CONCURRENT_DOWNLOAD_LIMIT && currentIndex < totalFrames) {
-        const indexToLoad = currentIndex++;
+      while (activeWorkers < CONCURRENT_DOWNLOAD_LIMIT) {
+        const indexToLoad = pickNextIndex();
+        if (indexToLoad === -1) break;
+
+        startedFlags[indexToLoad] = true;
         activeWorkers++;
 
         const img = new Image();
-        const onFinished = () => {
-          activeWorkers--;
-          if (isCancelled) return;
+        const finishWorker = () => {
           activeImages[indexToLoad] = img;
-          loadedCount++;
-          const percent = Math.round((loadedCount / totalFrames) * 100);
-          setLoadProgress(percent);
-
-          // If current target frame or initial frame just finished, paint immediately
-          if (!hasRenderedInitialRef.current || Math.round(currentFrameRef.current) === indexToLoad) {
-            renderFrame(Math.round(currentFrameRef.current));
-          }
-
-          if (loadedCount >= totalFrames) {
-            setAllLoaded(true);
-          } else {
+          if (isCancelled) return;
+          activeWorkers--;
+          recordFrameLoaded(indexToLoad, img);
+          if (loadedCount < totalFrames) {
             loadNext();
           }
         };
 
-        img.onload = onFinished;
+        img.onload = finishWorker;
         img.onerror = () => {
-          console.warn(`Frame ${indexToLoad + 1} load failed, continuing`);
-          onFinished();
+          console.warn(`Frame ${indexToLoad + 1} (${activeIsMobile ? 'mobile' : 'desktop'}) failed to load, continuing`);
+          finishWorker();
         };
         img.src = getFrameSrc(indexToLoad, activeIsMobile);
 
         if (img.complete && img.naturalWidth > 0) {
-          onFinished();
+          finishWorker();
         }
       }
     };
 
-    // Kick off worker pool
-    loadNext();
+    // Immediately load Frame 001 first for instant initial render on load/refresh
+    if (!startedFlags[0]) {
+      startedFlags[0] = true;
+      activeWorkers++;
+      const firstImg = new Image();
+      if ('fetchPriority' in firstImg) {
+        firstImg.fetchPriority = 'high';
+      }
+      const finishFirst = () => {
+        activeImages[0] = firstImg;
+        if (isCancelled) return;
+        activeWorkers--;
+        recordFrameLoaded(0, firstImg);
+        renderFrame(Math.round(currentFrameRef.current));
+        loadNext();
+      };
+      firstImg.onload = finishFirst;
+      firstImg.onerror = () => {
+        console.error(`Failed to load initial frame 001 (${activeIsMobile ? 'mobile' : 'desktop'})`);
+        finishFirst();
+      };
+      firstImg.src = getFrameSrc(0, activeIsMobile);
+      if (firstImg.complete && firstImg.naturalWidth > 0) {
+        finishFirst();
+      }
+    } else {
+      renderFrame(Math.round(currentFrameRef.current));
+      loadNext();
+    }
 
     return () => {
       isCancelled = true;
+      onFrameLoadedCallbackRef.current[modeKey] = null;
     };
   }, [isMobile, getFrameSrc, renderFrame]);
 
-  // Priority loader for frames near active scroll position
+  // Priority loader for frames near active scroll position during rapid scrolling
   const prioritizeFrame = useCallback((index, forMobile) => {
     const total = forMobile ? MOBILE_FRAMES : DESKTOP_FRAMES;
     if (index < 0 || index >= total) return;
+    const startedFlags = (forMobile ? mobileStartedRef : desktopStartedRef).current;
+    if (startedFlags[index]) return;
+
     const activeImages = (forMobile ? mobileImagesRef : desktopImagesRef).current;
-    if (activeImages[index]) return; // already loading or loaded
+    const modeKey = forMobile ? 'mobile' : 'desktop';
+    startedFlags[index] = true;
 
     const img = new Image();
-    img.onload = () => {
+    const onPriorityDone = () => {
       activeImages[index] = img;
-      if (Math.round(currentFrameRef.current) === index) {
+      const cb = onFrameLoadedCallbackRef.current[modeKey];
+      if (cb) {
+        cb(index, img);
+      } else if (Math.round(currentFrameRef.current) === index && isMobileRef.current === forMobile) {
         renderFrame(index);
       }
     };
-    img.onerror = () => {};
+    img.onload = onPriorityDone;
+    img.onerror = onPriorityDone;
     img.src = getFrameSrc(index, forMobile);
-    activeImages[index] = img;
   }, [getFrameSrc, renderFrame]);
 
-  // Handle scroll position & compute target frame
+  // Handle scroll position & compute target frame without triggering React re-renders
   useEffect(() => {
     const handleScroll = () => {
       const container = containerRef.current;
@@ -246,20 +352,28 @@ export default function ScrollAnimation() {
 
       const rect = container.getBoundingClientRect();
       const totalScrollable = rect.height - window.innerHeight;
-
       if (totalScrollable <= 0) return;
 
       const scrolled = -rect.top;
       const progress = Math.min(1, Math.max(0, scrolled / totalScrollable));
-      const total = isMobile ? MOBILE_FRAMES : DESKTOP_FRAMES;
+      scrollProgressRef.current = progress;
+
+      const mobileNow = isMobileRef.current;
+      const total = mobileNow ? MOBILE_FRAMES : DESKTOP_FRAMES;
       const targetIndex = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
 
       targetFrameRef.current = targetIndex;
-      setScrollProgress(progress);
+
+      if (progressBarFillRef.current) {
+        progressBarFillRef.current.style.width = `${Math.round(progress * 100)}%`;
+      }
+      if (scrollPromptRef.current) {
+        scrollPromptRef.current.classList.toggle('faded', progress > 0.08);
+      }
 
       // Eagerly prioritize frames surrounding current scroll target
-      for (let offset = -3; offset <= 5; offset++) {
-        prioritizeFrame(targetIndex + offset, isMobile);
+      for (let offset = -3; offset <= 8; offset++) {
+        prioritizeFrame(targetIndex + offset, mobileNow);
       }
     };
 
@@ -279,7 +393,7 @@ export default function ScrollAnimation() {
       const target = targetFrameRef.current;
       const current = currentFrameRef.current;
       const diff = target - current;
-      const total = isMobile ? MOBILE_FRAMES : DESKTOP_FRAMES;
+      const total = isMobileRef.current ? MOBILE_FRAMES : DESKTOP_FRAMES;
 
       if (Math.abs(diff) > 0.04) {
         currentFrameRef.current += diff * 0.25;
@@ -293,7 +407,6 @@ export default function ScrollAnimation() {
           renderFrame(target);
         }
       } else if (!hasRenderedInitialRef.current) {
-        // Guarantee frame 001 gets painted as soon as it's ready even if user hasn't scrolled
         renderFrame(0);
       }
 
@@ -308,16 +421,21 @@ export default function ScrollAnimation() {
         cancelAnimationFrame(animFrameIdRef.current);
       }
     };
-  }, [isMobile, renderFrame]);
+  }, [renderFrame]);
 
-  // Window resize handler (detects device rotation or desktop/mobile toggle)
+  // Window resize handler (handles device rotation and mobile/tablet/desktop switches)
   useEffect(() => {
     const handleResize = () => {
       const mobileNow = checkIsMobile();
+      const total = mobileNow ? MOBILE_FRAMES : DESKTOP_FRAMES;
       if (mobileNow !== isMobileRef.current) {
+        isMobileRef.current = mobileNow;
+        const syncedIndex = Math.min(total - 1, Math.max(0, Math.round(scrollProgressRef.current * (total - 1))));
+        targetFrameRef.current = syncedIndex;
+        currentFrameRef.current = syncedIndex;
+        lastRenderedIndexRef.current = -1;
         setIsMobile(mobileNow);
       }
-      const total = mobileNow ? MOBILE_FRAMES : DESKTOP_FRAMES;
       const index = Math.min(total - 1, Math.max(0, Math.round(currentFrameRef.current)));
       renderFrame(index);
     };
@@ -357,7 +475,7 @@ export default function ScrollAnimation() {
         )}
 
         {/* Initial Scroll Prompt (Visible on first arrival) */}
-        <div className={`scroll-prompt-wrapper ${scrollProgress > 0.08 ? 'faded' : ''}`}>
+        <div className="scroll-prompt-wrapper" ref={scrollPromptRef}>
           <div className="scroll-prompt-pill">
             <span className="scroll-sparkle">✦</span>
             <span className="scroll-prompt-text">Scroll Down to Enter the Royal Darbar</span>
@@ -374,7 +492,8 @@ export default function ScrollAnimation() {
         <div className="scroll-progress-line-track">
           <div
             className="scroll-progress-line-fill"
-            style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+            ref={progressBarFillRef}
+            style={{ width: '0%' }}
           />
         </div>
       </div>
