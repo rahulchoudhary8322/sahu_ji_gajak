@@ -8,6 +8,7 @@ import AmazonPurchaseActions from './AmazonPurchaseActions';
  */
 export default function RoyalCollection({
   products = [],
+  isLoading = false,
   onToggleWishlist,
   wishlistItems = [],
   onSelectProduct
@@ -74,7 +75,11 @@ export default function RoyalCollection({
         </div>
 
         {/* Products Grid */}
-        {products.length === 0 ? (
+        {isLoading && products.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '42px 20px', color: '#4A0808', fontFamily: 'Marcellus, serif', fontSize: '16px' }}>
+            Loading royal delicacies...
+          </div>
+        ) : products.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '42px 20px', color: '#4A0808', fontFamily: 'Marcellus, serif', fontSize: '16px' }}>
             No royal delicacies are currently listed. Fresh selections will appear here soon.
           </div>
@@ -128,7 +133,7 @@ export default function RoyalCollection({
 
                 {/* Product Info */}
                 <div className="product-details">
-                  <h3 className="product-name">{product.name}</h3>
+                  <h3 className="product-name" title={product.name}>{product.name}</h3>
 
                   {/* Price Row */}
                   {(hasPrice || product.weight) && (

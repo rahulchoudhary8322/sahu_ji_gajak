@@ -12,6 +12,7 @@ import PolicyModal from './components/PolicyModal';
 import ShopAllPage from './components/ShopAllPage';
 import ProductDetailPage from './components/ProductDetailPage';
 import WishlistPage from './components/WishlistPage';
+import { getApiUrl } from './utils/apiConfig';
 import './styles/Navbar.css';
 import './styles/RoyalCollection.css';
 import './styles/VideoSection.css';
@@ -49,6 +50,7 @@ export default function App() {
   const [shopCategory, setShopCategory] = useState(urlParams.get('cat') || 'all');
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
   const [categories, setCategories] = useState([]);
+  const [isCatalogLoading, setIsCatalogLoading] = useState(true);
 
   // Wishlist state
   const [wishlistItems, setWishlistItems] = useState(() => {
@@ -167,14 +169,17 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleLocationChange);
   }, [currentRoute, handleNavigateSection]);
 
-  // Fetch products & categories dynamically from backend API
+  // Fetch products & categories dynamically from backend API (works on localhost & LAN mobile devices)
   useEffect(() => {
-    fetch('http://localhost:8000/api/products')
+    let active = true;
+    setIsCatalogLoading(true);
+    fetch(getApiUrl('/api/products'))
       .then((res) => {
-        if (!res.ok) throw new Error('Network response not ok');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
       .then((data) => {
+        if (!active) return;
         if (data.status === 'success' && Array.isArray(data.data)) {
           setProducts(data.data);
           if (Array.isArray(data.categories)) {
@@ -184,7 +189,13 @@ export default function App() {
       })
       .catch((err) => {
         console.warn('Backend API products fetch notice:', err.message);
+      })
+      .finally(() => {
+        if (active) setIsCatalogLoading(false);
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Show royal notification toast
@@ -210,7 +221,7 @@ export default function App() {
       const exists = prev.some((item) => item.id === product.id);
       if (exists) {
         showToast(`Removed "${product.name}" from your Wishlist`);
-        fetch('http://localhost:8000/api/wishlist', {
+        fetch(getApiUrl('/api/wishlist'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'remove', id: product.id })
@@ -218,7 +229,7 @@ export default function App() {
         return prev.filter((item) => item.id !== product.id);
       } else {
         showToast(`💖 Added "${product.name}" to your Wishlist!`);
-        fetch('http://localhost:8000/api/wishlist', {
+        fetch(getApiUrl('/api/wishlist'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'add', product })
@@ -230,7 +241,7 @@ export default function App() {
 
   const handleRemoveFromWishlist = useCallback((productId) => {
     setWishlistItems((prev) => prev.filter((item) => item.id !== productId));
-    fetch('http://localhost:8000/api/wishlist', {
+    fetch(getApiUrl('/api/wishlist'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'remove', id: productId })
@@ -239,7 +250,7 @@ export default function App() {
 
   const handleClearWishlist = useCallback(() => {
     setWishlistItems([]);
-    fetch('http://localhost:8000/api/wishlist', {
+    fetch(getApiUrl('/api/wishlist'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'clear' })
@@ -329,6 +340,7 @@ export default function App() {
             {(!viewMode || viewMode === 'shop' || viewMode === 'all') && (
               <RoyalCollection
                 products={products.slice(0, 8)}
+                isLoading={isCatalogLoading}
                 onToggleWishlist={handleToggleWishlist}
                 wishlistItems={wishlistItems}
                 onSelectProduct={handleOpenProduct}

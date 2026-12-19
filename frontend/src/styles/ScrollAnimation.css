@@ -249,7 +249,7 @@
 /* Mobile Adjustments (strictly preserved for mobile devices < 768px) */
 @media (max-width: 767px) {
   .hero-scroll-container {
-    height: 420vh;
+    height: 200vh;
   }
   .canvas-sticky-viewport {
     background: radial-gradient(circle at 50% 50%, #240404 0%, #140202 70%, #0d0101 100%);

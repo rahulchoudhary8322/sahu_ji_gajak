@@ -24,6 +24,7 @@ export default function Navbar({
 }) {
   const [active, setActive] = useState(activeItem);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileShopOpen, setMobileShopOpen] = useState(false);
   const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -526,18 +527,19 @@ export default function Navbar({
                     className={`drawer-link ${active === item.id ? 'active' : ''}`}
                     onClick={(e) => {
                       e.preventDefault();
+                      if (item.hasDropdown) {
+                        setMobileShopOpen((prev) => !prev);
+                        return;
+                      }
                       setActive(item.id);
                       setMobileMenuOpen(false);
 
-                      if (item.id === 'Shop All') {
-                        if (onNavigateShop) onNavigateShop();
-                      } else if (item.id === 'Home') {
+                      if (item.id === 'Home') {
                         if (onNavigateHome) onNavigateHome();
                         else {
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }
                       } else {
-                        // About or Gallery
                         const targetId = item.id === 'About' ? 'about' : 'gallery';
                         if (onNavigateSection) {
                           onNavigateSection(targetId);
@@ -553,8 +555,47 @@ export default function Navbar({
                     }}
                   >
                     <span className="drawer-icon">{renderIcon(item.icon)}</span>
-                    <span className="drawer-text">{item.label}</span>
+                    <span className="drawer-text" style={{ flex: 1 }}>{item.label}</span>
+                    {item.hasDropdown && (
+                      <span style={{ fontSize: '12px', color: '#F5C65B' }}>
+                        {mobileShopOpen ? '▲' : '▼'}
+                      </span>
+                    )}
                   </a>
+                  {item.hasDropdown && mobileShopOpen && (
+                    <div className="drawer-subcategories">
+                      <button
+                        type="button"
+                        className="drawer-subcat-link drawer-subcat-all"
+                        onClick={() => {
+                          setActive('Shop All');
+                          setMobileShopOpen(false);
+                          setMobileMenuOpen(false);
+                          if (onSelectCategory) onSelectCategory('all');
+                          else if (onNavigateShop) onNavigateShop();
+                        }}
+                      >
+                        ✦ All Products
+                      </button>
+                      {shopCategories.map((cat, cIdx) => (
+                        <button
+                          key={cIdx}
+                          type="button"
+                          className="drawer-subcat-link"
+                          onClick={() => {
+                            setActive('Shop All');
+                            setMobileShopOpen(false);
+                            setMobileMenuOpen(false);
+                            const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                            if (onSelectCategory) onSelectCategory(slug);
+                            else if (onNavigateShop) onNavigateShop();
+                          }}
+                        >
+                          ✦ {cat}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </li>
               ))}
               <li className="drawer-nav-item">

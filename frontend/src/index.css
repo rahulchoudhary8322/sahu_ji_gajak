@@ -266,6 +266,47 @@ button {
   font-size: 11px;
 }
 
+@media (max-width: 480px) {
+  .amazon-card-cta-row {
+    gap: 5px;
+  }
+
+  .btn-amazon-buy-now {
+    padding: 8px 6px;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+
+  .btn-amazon-buy-now.is-unavailable,
+  .btn-amazon-buy-now:disabled {
+    font-size: 9.8px;
+    padding: 7px 5px;
+  }
+
+  .amazon-view-link {
+    font-size: 10.5px;
+  }
+
+  .amazon-handled-note {
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+
+  .btn-amazon-buy-now.btn-amazon-detail {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 375px) {
+  .btn-amazon-buy-now {
+    padding: 7px 4px;
+    font-size: 9.8px;
+    letter-spacing: 0.3px;
+  }
+}
+
 @keyframes pulseGold {
   0%, 100% {
     transform: scale(1);

@@ -43,7 +43,9 @@ function mirrorWordPressUpload($rawUrl) {
             return '/assets/uploads/' . $relPath;
         }
         if (file_exists($wpSource)) {
-            return $rawUrl;
+            $reqHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            return preg_replace('#^https?://(?:localhost|127\.0\.0\.1)(?::\d+)?#i', $scheme . '://' . $reqHost, $rawUrl);
         }
     }
     return $rawUrl;
