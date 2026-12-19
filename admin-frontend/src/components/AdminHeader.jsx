@@ -7,16 +7,8 @@ export default function AdminHeader({
   onToggleMobileMenu
 }) {
   const moduleTitles = {
-    dashboard: 'Business Operations Dashboard',
-    orders: 'Orders Management',
-    products: 'Products & Variations Inventory',
+    products: 'Product Catalog & Amazon Redirects',
     categories: 'Product Categories',
-    customers: 'Customer Directory & CRM',
-    coupons: 'Promotional Coupons Engine',
-    shipping: 'Shipping Zones & Logistics',
-    payments: 'Payment Gateways & Transactions',
-    reports: 'Financial Reports & Analytics',
-    settings: 'Store Configuration Settings',
   };
 
   return (

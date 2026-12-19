@@ -8,17 +8,10 @@ export default function AdminSidebar({
   isOpen = false,
   onClose
 }) {
+  // Primary showcase management modules only (orders, shipping, payments, coupons hidden)
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: '📊', badge: null },
-    { id: 'orders', label: 'Orders', icon: '📦', badge: counts.processingOrders || null, badgeType: 'warning' },
-    { id: 'products', label: 'Products', icon: '🍯', badge: counts.lowStock || null, badgeType: 'danger' },
+    { id: 'products', label: 'Products', icon: '🍯', badge: null },
     { id: 'categories', label: 'Categories', icon: '🏷️', badge: null },
-    { id: 'customers', label: 'Customers', icon: '👥', badge: null },
-    { id: 'coupons', label: 'Coupons', icon: '🎟️', badge: null },
-    { id: 'shipping', label: 'Shipping & Couriers', icon: '🚚', badge: null },
-    { id: 'payments', label: 'Payments', icon: '💳', badge: null },
-    { id: 'reports', label: 'Reports & Analytics', icon: '📈', badge: null },
-    { id: 'settings', label: 'Store Settings', icon: '⚙️', badge: null },
   ];
 
   return (

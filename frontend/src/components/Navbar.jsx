@@ -47,14 +47,15 @@ export default function Navbar({
   ];
 
   const shopCategories = [
-    'Til Gajak',
-    'Gur Gajak',
-    'Rewari',
-    'Dry Fruit Gajak',
-    'Special Til Gajak',
-    'Dry Fruit Rewari',
+    'Burfi Gajak',
+    'Roll Gajak',
+    'Kurkuri Gajak',
     'Peanut Gajak',
-    'Premium Gajak'
+    'Pista Gajak',
+    'Disko Gajak',
+    'Crunchy Gajak',
+    'Gud Ki Gajak',
+    'Khasta Gajak'
   ];
 
   const renderIcon = (type) => {
@@ -395,7 +396,7 @@ export default function Navbar({
                                     setShopDropdownOpen(false);
                                     const slug = cat.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                                     if (onSelectCategory) onSelectCategory(slug);
-                                    if (onNavigateShop) onNavigateShop();
+                                    else if (onNavigateShop) onNavigateShop();
                                   }}
                                 >
                                   <span className="dropdown-bullet">✦</span>
@@ -417,27 +418,8 @@ export default function Navbar({
         {/* Vertical Golden Divider before Actions */}
         <div className="nav-vertical-divider" aria-hidden="true" />
 
-        {/* SECTION C & D: RIGHT ACTION BUTTONS */}
+        {/* SECTION C & D: RIGHT ACTION BUTTONS (Cart removed; Amazon handles purchasing) */}
         <div className="navbar-right-actions">
-          {/* Cart Circular Medallion */}
-          <button
-            className="action-medallion-btn"
-            title="Shopping Cart"
-            aria-label="Shopping Cart"
-            onClick={() => {
-              setActive('Cart');
-              if (onNavigateCart) onNavigateCart();
-              else if (onOpenCart) onOpenCart();
-            }}
-          >
-            <div className="medallion-circle">
-              {renderIcon('cart')}
-              <span className="notification-badge" aria-label={`${cartCount} items in cart`}>
-                {cartCount}
-              </span>
-            </div>
-          </button>
-
           {/* Wishlist Circular Medallion */}
           <button
             className="action-medallion-btn"
@@ -575,19 +557,6 @@ export default function Navbar({
                   </a>
                 </li>
               ))}
-              <li className="drawer-nav-item">
-                <button
-                  className="drawer-link"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    if (onNavigateCart) onNavigateCart();
-                    else if (onOpenCart) onOpenCart();
-                  }}
-                >
-                  <span className="drawer-icon">{renderIcon('cart')}</span>
-                  <span className="drawer-text">Cart ({cartCount})</span>
-                </button>
-              </li>
               <li className="drawer-nav-item">
                 <button
                   className="drawer-link"

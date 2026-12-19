@@ -5,7 +5,7 @@ export default function ProductsView({ token, onNavigateCategories }) {
   // State
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [stats, setStats] = useState({ total: 0, in_stock: 0, low_stock: 0, out_of_stock: 0, variable: 0 });
+  const [stats, setStats] = useState({ total: 0, published: 0, draft: 0, featured: 0 });
   const [pagination, setPagination] = useState({ current_page: 1, total_pages: 1, total_items: 0, limit: 15 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -13,8 +13,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
   // Filters
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [stockFilter, setStockFilter] = useState('all');
   const [featuredFilter, setFeaturedFilter] = useState('all');
   const [sortBy, setSortBy] = useState('date_desc');
   const [page, setPage] = useState(1);
@@ -61,8 +59,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
 
     if (search.trim()) params.append('search', search.trim());
     if (categoryFilter !== 'all') params.append('category', categoryFilter);
-    if (typeFilter !== 'all') params.append('type', typeFilter);
-    if (stockFilter !== 'all') params.append('stock_status', stockFilter);
     if (featuredFilter !== 'all') params.append('featured', featuredFilter);
 
     try {
@@ -85,7 +81,7 @@ export default function ProductsView({ token, onNavigateCategories }) {
     } finally {
       setLoading(false);
     }
-  }, [token, page, search, categoryFilter, typeFilter, stockFilter, featuredFilter, sortBy]);
+  }, [token, page, search, categoryFilter, featuredFilter, sortBy]);
 
   useEffect(() => {
     fetchProducts();
@@ -204,9 +200,9 @@ export default function ProductsView({ token, onNavigateCategories }) {
       {/* 1. TOP HEADER */}
       <div className="module-top-header">
         <div>
-          <h1 className="module-main-title">Royal Products & Catalog</h1>
+          <h1 className="module-main-title">Royal Products &amp; Catalog</h1>
           <p className="module-subtitle">
-            Manage sweets, traditional gajaks, gift hampers, variations, and real WooCommerce inventory
+            Manage your SAHUJI GAJAK showcase listings and individual Amazon.in product links
           </p>
         </div>
         <div className="header-action-group">
@@ -218,14 +214,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
               🏷️ Manage Categories
             </button>
           )}
-          <a
-            href={`/wordpress/shree-shahi-admin/api/products.php?action=export_csv&token=${encodeURIComponent(token)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-royal-outline"
-          >
-            📥 Export CSV
-          </a>
           <button
             className="btn-royal-gold"
             onClick={() => {
@@ -233,7 +221,7 @@ export default function ProductsView({ token, onNavigateCategories }) {
               setIsModalOpen(true);
             }}
           >
-            ➕ Add New Sweet
+            ➕ Add New Product
           </button>
         </div>
       </div>
@@ -241,52 +229,38 @@ export default function ProductsView({ token, onNavigateCategories }) {
       {/* 2. STATS PILLS */}
       <div className="stats-pill-row">
         <div
-          className={`stat-pill ${typeFilter === 'all' && stockFilter === 'all' ? 'active' : ''}`}
-          onClick={() => { setTypeFilter('all'); setStockFilter('all'); setPage(1); }}
+          className={`stat-pill ${featuredFilter === 'all' ? 'active' : ''}`}
+          onClick={() => { setFeaturedFilter('all'); setPage(1); }}
         >
-          <span className="pill-label">Total Sweets</span>
-          <span className="pill-value">{stats.total}</span>
+          <span className="pill-label">Total Products</span>
+          <span className="pill-value">{stats.total || 0}</span>
+        </div>
+        <div className="stat-pill">
+          <span className="pill-label">Published</span>
+          <span className="pill-value text-success">{stats.published || 0}</span>
+        </div>
+        <div className="stat-pill">
+          <span className="pill-label">Drafts</span>
+          <span className="pill-value text-warning">{stats.draft || 0}</span>
         </div>
         <div
-          className={`stat-pill ${stockFilter === 'instock' ? 'active' : ''}`}
-          onClick={() => { setStockFilter('instock'); setPage(1); }}
+          className={`stat-pill ${featuredFilter === '1' ? 'active' : ''}`}
+          onClick={() => { setFeaturedFilter('1'); setPage(1); }}
         >
-          <span className="pill-label">In Stock</span>
-          <span className="pill-value text-success">{stats.in_stock}</span>
-        </div>
-        <div
-          className="stat-pill"
-          onClick={() => { setStockFilter('instock'); setPage(1); }}
-        >
-          <span className="pill-label">Low Stock (≤10)</span>
-          <span className="pill-value text-warning">{stats.low_stock}</span>
-        </div>
-        <div
-          className={`stat-pill ${stockFilter === 'outofstock' ? 'active' : ''}`}
-          onClick={() => { setStockFilter('outofstock'); setPage(1); }}
-        >
-          <span className="pill-label">Out of Stock</span>
-          <span className="pill-value text-danger">{stats.out_of_stock}</span>
-        </div>
-        <div
-          className={`stat-pill ${typeFilter === 'variable' ? 'active' : ''}`}
-          onClick={() => { setTypeFilter('variable'); setPage(1); }}
-        >
-          <span className="pill-label">Variable Packs</span>
-          <span className="pill-value text-gold">{stats.variable}</span>
+          <span className="pill-label">Featured</span>
+          <span className="pill-value text-gold">{stats.featured || 0}</span>
         </div>
       </div>
 
       {/* 3. FILTER AND SEARCH BAR */}
       <div className="filter-card">
         <form onSubmit={handleSearchSubmit} className="filter-form-grid">
-          {/* Search Box */}
           <div className="search-input-wrap">
             <span className="search-icon">🔍</span>
             <input
               type="text"
               className="search-field"
-              placeholder="Search by Sweet name, SKU, or keyword..."
+              placeholder="Search by product name or SKU..."
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
@@ -301,7 +275,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
             )}
           </div>
 
-          {/* Category Dropdown */}
           <div className="filter-dropdown-wrap">
             <select
               className="filter-dropdown"
@@ -315,33 +288,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
             </select>
           </div>
 
-          {/* Type Dropdown */}
-          <div className="filter-dropdown-wrap">
-            <select
-              className="filter-dropdown"
-              value={typeFilter}
-              onChange={e => { setTypeFilter(e.target.value); setPage(1); }}
-            >
-              <option value="all">All Types</option>
-              <option value="simple">Simple Sweet</option>
-              <option value="variable">Variable (Multiple Packs)</option>
-            </select>
-          </div>
-
-          {/* Stock Dropdown */}
-          <div className="filter-dropdown-wrap">
-            <select
-              className="filter-dropdown"
-              value={stockFilter}
-              onChange={e => { setStockFilter(e.target.value); setPage(1); }}
-            >
-              <option value="all">All Stock Status</option>
-              <option value="instock">In Stock</option>
-              <option value="outofstock">Out of Stock</option>
-            </select>
-          </div>
-
-          {/* Featured Dropdown */}
           <div className="filter-dropdown-wrap">
             <select
               className="filter-dropdown"
@@ -353,7 +299,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
             </select>
           </div>
 
-          {/* Sort Dropdown */}
           <div className="filter-dropdown-wrap">
             <select
               className="filter-dropdown"
@@ -365,8 +310,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
               <option value="name_asc">Name: A to Z</option>
-              <option value="stock_desc">Highest Stock</option>
-              <option value="stock_asc">Lowest Stock</option>
             </select>
           </div>
         </form>
@@ -377,7 +320,7 @@ export default function ProductsView({ token, onNavigateCategories }) {
         <div className="bulk-actions-floating-bar">
           <div className="bulk-info">
             <span className="bulk-badge">{selectedIds.length}</span>
-            <span>sweet(s) selected</span>
+            <span>product(s) selected</span>
           </div>
           <div className="bulk-controls">
             <select
@@ -386,8 +329,6 @@ export default function ProductsView({ token, onNavigateCategories }) {
               onChange={e => setBulkAction(e.target.value)}
             >
               <option value="">Bulk Actions...</option>
-              <option value="set_instock">Mark In Stock</option>
-              <option value="set_outofstock">Mark Out of Stock</option>
               <option value="mark_featured">Mark as Featured ⭐</option>
               <option value="unmark_featured">Remove from Featured</option>
               <option value="delete">Permanently Delete</option>
@@ -424,15 +365,13 @@ export default function ProductsView({ token, onNavigateCategories }) {
         ) : products.length === 0 ? (
           <div className="table-empty-state">
             <div className="empty-icon">🍯</div>
-            <h3>No Confectionery Found</h3>
-            <p>No products match your current search and filter criteria.</p>
+            <h3>No Products Listed Yet</h3>
+            <p>Click &quot;+ Add New Product&quot; to create a listing and link it to Amazon.in.</p>
             <button
               className="btn-royal-outline"
               onClick={() => {
                 setSearch('');
                 setCategoryFilter('all');
-                setTypeFilter('all');
-                setStockFilter('all');
                 setFeaturedFilter('all');
               }}
             >
@@ -451,11 +390,11 @@ export default function ProductsView({ token, onNavigateCategories }) {
                   />
                 </th>
                 <th style={{ width: 70 }}>Image</th>
-                <th>Product Name & Categories</th>
+                <th>Product Name &amp; Categories</th>
                 <th>SKU</th>
-                <th>Type</th>
+                <th>Net Weight</th>
                 <th>Price (₹)</th>
-                <th>Stock</th>
+                <th>Status</th>
                 <th style={{ width: 50, textAlign: 'center' }}>Featured</th>
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
@@ -463,8 +402,7 @@ export default function ProductsView({ token, onNavigateCategories }) {
             <tbody>
               {products.map(p => {
                 const isSelected = selectedIds.includes(p.id);
-                const isOutOfStock = p.stock_status === 'outofstock';
-                const isLowStock = !isOutOfStock && p.stock_quantity !== null && p.stock_quantity <= 10;
+                const netWeightDisplay = p.net_weight_value ? `${p.net_weight_value}${p.net_weight_unit || 'g'}` : '—';
 
                 return (
                   <tr key={p.id} className={isSelected ? 'row-selected' : ''}>
@@ -491,6 +429,15 @@ export default function ProductsView({ token, onNavigateCategories }) {
                           {p.categories && p.categories.map(c => (
                             <span key={c.id} className="cat-tiny-badge">{c.name}</span>
                           ))}
+                          {p.amazon_url ? (
+                            <span className="cat-tiny-badge amazon-ready-badge">
+                              Amazon Linked
+                            </span>
+                          ) : (
+                            <span className="cat-tiny-badge amazon-off-badge">
+                              No Amazon Link
+                            </span>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -498,32 +445,24 @@ export default function ProductsView({ token, onNavigateCategories }) {
                       <code className="sku-code">{p.sku}</code>
                     </td>
                     <td>
-                      <span className={`prod-type-pill ${p.type}`}>
-                        {p.type === 'variable' ? `Variable (${p.variations_count})` : 'Simple'}
-                      </span>
+                      <span className="prod-type-pill simple">{netWeightDisplay}</span>
                     </td>
                     <td>
-                      {p.type === 'variable' ? (
-                        <span className="price-var-range">{p.variations_summary || `₹${p.price.toFixed(2)}`}</span>
-                      ) : p.on_sale && p.sale_price ? (
+                      {p.on_sale && p.sale_price ? (
                         <div className="price-sale-col">
                           <span className="reg-strikethrough">₹{p.regular_price.toFixed(2)}</span>
                           <span className="sale-active-price">₹{p.sale_price.toFixed(2)}</span>
                         </div>
-                      ) : (
+                      ) : p.price > 0 ? (
                         <span className="reg-price-text">₹{p.price.toFixed(2)}</span>
+                      ) : (
+                        <span className="reg-price-text">—</span>
                       )}
                     </td>
                     <td>
-                      {isOutOfStock ? (
-                        <span className="stock-pill out-of-stock">Out of Stock</span>
-                      ) : isLowStock ? (
-                        <span className="stock-pill low-stock">Low Stock ({p.stock_quantity})</span>
-                      ) : (
-                        <span className="stock-pill in-stock">
-                          In Stock {p.stock_quantity !== null ? `(${p.stock_quantity})` : ''}
-                        </span>
-                      )}
+                      <span className={`stock-pill ${p.status === 'publish' ? 'in-stock' : 'low-stock'}`}>
+                        {p.status === 'publish' ? 'Published' : 'Draft'}
+                      </span>
                     </td>
                     <td style={{ textAlign: 'center' }}>
                       <button
@@ -604,6 +543,9 @@ export default function ProductsView({ token, onNavigateCategories }) {
         productId={editingProductId}
         token={token}
         categoriesList={categories}
+        onCategoryCreated={(newCat) => {
+          setCategories(prev => (prev.some(c => c.id === newCat.id) ? prev : [...prev, newCat]));
+        }}
         onClose={() => {
           setIsModalOpen(false);
           setEditingProductId(null);

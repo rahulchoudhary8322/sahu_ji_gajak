@@ -130,24 +130,10 @@ export default function Footer({ onOpenPolicy }) {
             © 2026 Sahu Ji Gajak. All Rights Reserved.
           </div>
 
-          {/* Payment Badges directly matching reference image */}
+          {/* Amazon Fulfilment Badge */}
           <div className="footer-payment-badges">
-            <span className="payment-badge razorpay-badge" title="Razorpay Secure">
-              <span className="badge-glow-icon">⚡</span>
-              <span>Razorpay</span>
-            </span>
-
-            <span className="payment-badge upi-badge" title="Unified Payments Interface">
-              <span className="upi-symbol">UPI</span>
-            </span>
-
-            <span className="payment-badge visa-badge" title="Visa">
-              <span className="visa-text">VISA</span>
-            </span>
-
-            <span className="payment-badge mastercard-badge" title="Mastercard">
-              <span className="mc-circle mc-red" />
-              <span className="mc-circle mc-yellow" />
+            <span className="payment-badge" title="Payment and delivery handled by Amazon">
+              <span>Payment &amp; Delivery by Amazon.in</span>
             </span>
           </div>
         </div>

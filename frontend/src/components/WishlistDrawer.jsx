@@ -1,17 +1,18 @@
 import React from 'react';
 import '../styles/CartDrawer.css';
+import AmazonPurchaseActions from './AmazonPurchaseActions';
 
 /**
  * Royal Wishlist Drawer
- * Displays wishlisted royal sweets with quick Move-to-Cart functionality.
+ * Displays wishlisted royal sweets with direct Amazon purchasing.
  */
 export default function WishlistDrawer({
   isOpen,
   onClose,
   items = [],
-  onAddToCart,
   onRemoveFromWishlist,
-  onNavigateWishlist
+  onNavigateWishlist,
+  onSelectProduct
 }) {
   if (!isOpen) return null;
 
@@ -51,17 +52,25 @@ export default function WishlistDrawer({
               {items.map((item) => (
                 <li key={item.id} className="cart-item-card">
                   <img
-                    src={item.image || '/assets/products/til_gajak_hd.jpg'}
+                    src={item.image || '/assets/uploads/woocommerce-placeholder.webp'}
                     alt={item.name}
                     className="cart-item-img"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => onSelectProduct && onSelectProduct(item)}
                     onError={(e) => {
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/assets/products/til_gajak_hd.jpg';
+                      e.currentTarget.src = '/assets/uploads/woocommerce-placeholder.webp';
                     }}
                   />
                   <div className="cart-item-info">
                     <div className="cart-item-top">
-                      <h4 className="cart-item-name">{item.name}</h4>
+                      <h4
+                        className="cart-item-name"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => onSelectProduct && onSelectProduct(item)}
+                      >
+                        {item.name}
+                      </h4>
                       <button
                         className="cart-item-remove-btn"
                         onClick={() => onRemoveFromWishlist && onRemoveFromWishlist(item.id)}
@@ -70,20 +79,13 @@ export default function WishlistDrawer({
                         ✕
                       </button>
                     </div>
-                    <span className="cart-item-weight">{item.weight || '500g'}</span>
-                    <div className="cart-item-bottom">
-                      <span className="cart-item-price">₹{item.price}</span>
-                      <button
-                        className="card-add-to-cart-btn"
-                        style={{ padding: '6px 12px', fontSize: '12px' }}
-                        onClick={() => {
-                          onAddToCart && onAddToCart(item);
-                          onRemoveFromWishlist && onRemoveFromWishlist(item.id);
-                        }}
-                      >
-                        Move to Cart
-                      </button>
-                    </div>
+                    {item.weight && <span className="cart-item-weight">{item.weight}</span>}
+                    {Number(item.price) > 0 && (
+                      <div style={{ margin: '4px 0 8px' }}>
+                        <span className="cart-item-price">₹{item.price}</span>
+                      </div>
+                    )}
+                    <AmazonPurchaseActions product={item} variant="drawer" />
                   </div>
                 </li>
               ))}

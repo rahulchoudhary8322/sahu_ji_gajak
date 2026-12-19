@@ -1,14 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import '../styles/ShopAllPage.css';
+import ShowcaseProductCard from './ShowcaseProductCard';
 
 /**
  * Explore Our Royal Collection - Shop All Page
- * Premium Royal Indian Palace e-commerce experience:
- * - Real WooCommerce products from database
  * - Dynamic category filters with item counts
  * - Live search, price filtering, and multi-criteria sorting
  * - Responsive 4-col desktop, 2-col mobile layout
- * - Add to Cart and direct Product Detail navigation
+ * - Amazon-integrated purchasing & Product Detail navigation
  */
 export default function ShopAllPage({
   products = [],
@@ -16,16 +15,14 @@ export default function ShopAllPage({
   selectedCategory = 'all',
   onSelectCategory,
   onSelectProduct,
-  onAddToCart,
   onToggleWishlist,
   wishlistItems = []
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState(selectedCategory || 'all');
-  const [sortBy, setSortBy] = useState('popular');
+  const [sortBy, setSortBy] = useState('featured');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
-  const [stockOnly, setStockOnly] = useState(false);
 
   // Sync activeCategory when prop changes
   React.useEffect(() => {
@@ -89,34 +86,30 @@ export default function ShopAllPage({
           const matchName = product.name?.toLowerCase().includes(q);
           const matchDesc = product.description?.toLowerCase().includes(q);
           const matchCat = product.category?.toLowerCase().includes(q);
-          if (!matchName && !matchDesc && !matchCat) return false;
+          const matchKw = product.search_keywords?.toLowerCase().includes(q);
+          if (!matchName && !matchDesc && !matchCat && !matchKw) return false;
         }
 
-        // 3. Price Filter
-        if (minPrice !== '' && product.price < Number(minPrice)) return false;
-        if (maxPrice !== '' && product.price > Number(maxPrice)) return false;
-
-        // 4. In-Stock Only Filter
-        if (stockOnly && product.stock_status === 'outofstock') return false;
+        // 3. Price Filter (applies to saved prices)
+        if (minPrice !== '' && (product.price == null || product.price < Number(minPrice))) return false;
+        if (maxPrice !== '' && (product.price == null || product.price > Number(maxPrice))) return false;
 
         return true;
       })
       .sort((a, b) => {
         switch (sortBy) {
           case 'price_low':
-            return a.price - b.price;
+            return (Number(a.price) || 0) - (Number(b.price) || 0);
           case 'price_high':
-            return b.price - a.price;
-          case 'rating':
-            return (b.rating || 0) - (a.rating || 0);
+            return (Number(b.price) || 0) - (Number(a.price) || 0);
           case 'newest':
             return (b.id || 0) - (a.id || 0);
-          case 'popular':
+          case 'featured':
           default:
-            return (b.reviews_count || 0) - (a.reviews_count || 0) || (b.rating || 0) - (a.rating || 0);
+            return (Number(Boolean(b.featured)) - Number(Boolean(a.featured))) || ((a.id || 0) - (b.id || 0));
         }
       });
-  }, [products, activeCategory, searchTerm, minPrice, maxPrice, stockOnly, sortBy]);
+  }, [products, activeCategory, searchTerm, minPrice, maxPrice, sortBy]);
 
   const handleCategoryClick = (slug) => {
     setActiveCategory(slug);
@@ -128,8 +121,7 @@ export default function ShopAllPage({
     setActiveCategory('all');
     setMinPrice('');
     setMaxPrice('');
-    setStockOnly(false);
-    setSortBy('popular');
+    setSortBy('featured');
     if (onSelectCategory) onSelectCategory('all');
   };
 
@@ -137,8 +129,7 @@ export default function ShopAllPage({
     activeCategory !== 'all' ||
     searchTerm.trim() !== '' ||
     minPrice !== '' ||
-    maxPrice !== '' ||
-    stockOnly;
+    maxPrice !== '';
 
   return (
     <div className="shop-all-page" id="shop-all">
@@ -224,10 +215,9 @@ export default function ShopAllPage({
                 onChange={(e) => setSortBy(e.target.value)}
                 className="shop-sort-select"
               >
-                <option value="popular">👑 Most Popular</option>
+                <option value="featured">👑 Featured First</option>
                 <option value="price_low">₹ Price: Low to High</option>
                 <option value="price_high">₹ Price: High to Low</option>
-                <option value="rating">★ Highest Customer Rating</option>
                 <option value="newest">✦ Newest Arrivals</option>
               </select>
             </div>
@@ -281,16 +271,6 @@ export default function ShopAllPage({
                 />
               </div>
 
-              {/* In-Stock Toggle */}
-              <label className="instock-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={stockOnly}
-                  onChange={(e) => setStockOnly(e.target.checked)}
-                />
-                <span>In-Stock Only</span>
-              </label>
-
               {isFiltered && (
                 <button className="reset-filters-btn" onClick={handleResetFilters}>
                   ↺ Reset All
@@ -311,149 +291,15 @@ export default function ShopAllPage({
         {/* Product Cards Grid: Exactly 4 per row on Desktop */}
         {filteredProducts.length > 0 ? (
           <div className="shop-products-grid">
-            {filteredProducts.map((product) => {
-              const isWishlisted = wishlistItems.some((w) => w.id === product.id);
-              const isOutOfStock = product.stock_status === 'outofstock';
-              const hasDiscount =
-                product.regular_price && product.price && product.regular_price > product.price;
-              const discountPercent = hasDiscount
-                ? Math.round(((product.regular_price - product.price) / product.regular_price) * 100)
-                : 0;
-
-              return (
-                <div
-                  key={product.id}
-                  className={`shop-product-card ${isOutOfStock ? 'card-out-of-stock' : ''}`}
-                  onClick={() => onSelectProduct && onSelectProduct(product)}
-                >
-                  {/* Card Corner Accents */}
-                  <span className="card-corner c-tl" aria-hidden="true" />
-                  <span className="card-corner c-tr" aria-hidden="true" />
-
-                  {/* Wishlist Button */}
-                  <button
-                    className={`card-wishlist-btn ${isWishlisted ? 'active' : ''}`}
-                    title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleWishlist && onToggleWishlist(product);
-                    }}
-                    aria-label="Wishlist"
-                  >
-                    <svg viewBox="0 0 24 24" fill={isWishlisted ? '#D32F2F' : 'none'}>
-                      <path
-                        d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z"
-                        stroke={isWishlisted ? '#D32F2F' : '#9E6D18'}
-                        strokeWidth="1.8"
-                      />
-                    </svg>
-                  </button>
-
-                  {/* Product Image Frame */}
-                  <div className="product-image-container">
-                    <img
-                      src={product.image || '/assets/products/til_gajak_hd.jpg'}
-                      alt={product.name}
-                      className="product-card-img"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = '/assets/products/til_gajak_hd.jpg';
-                      }}
-                    />
-
-                    {/* Badge Top Left */}
-                    {hasDiscount ? (
-                      <span className="product-badge badge-sale">{discountPercent}% OFF</span>
-                    ) : product.is_bestseller ? (
-                      <span className="product-badge badge-royal">Royal Pick</span>
-                    ) : null}
-
-                    {/* Stock Status Pill */}
-                    {isOutOfStock && (
-                      <span className="product-badge badge-stock-out">Sold Out</span>
-                    )}
-                  </div>
-
-                  {/* Product Details */}
-                  <div className="product-card-body">
-                    <span className="product-card-category">{product.category}</span>
-                    <h3 className="product-card-name" title={product.name}>
-                      {product.name}
-                    </h3>
-
-                    {/* Rating & Reviews */}
-                    <div className="product-rating-row">
-                      <span className="stars-gold">★★★★★</span>
-                      <span className="rating-value">{product.rating || '4.8'}</span>
-                      <span className="reviews-count">
-                        ({product.reviews_count || product.reviews || '500+'})
-                      </span>
-                    </div>
-
-                    {/* Price & Weight Row */}
-                    <div className="product-price-row">
-                      <div className="price-tag-group">
-                        <span className="price-currency">₹</span>
-                        <span className="price-amount">{product.price}</span>
-                        {hasDiscount && (
-                          <span className="price-original">₹{product.regular_price}</span>
-                        )}
-                      </div>
-                      <span className="product-weight-pill">
-                        {product.weight || '500g'}
-                      </span>
-                    </div>
-
-                    {/* Action Buttons: Add to Cart & View Product */}
-                    <div className="product-card-actions">
-                      <button
-                        className="btn-add-to-cart"
-                        disabled={isOutOfStock}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onAddToCart && onAddToCart(product);
-                        }}
-                        title={isOutOfStock ? 'Currently Sold Out' : 'Add to Royal Basket'}
-                      >
-                        <svg className="cart-btn-icon" viewBox="0 0 24 24" fill="none">
-                          <path
-                            d="M3 4H5.2L7.2 14.5C7.35 15.3 8.05 15.9 8.85 15.9H18.2C18.95 15.9 19.65 15.35 19.8 14.6L21.3 7.5H6"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          <circle cx="9" cy="19.5" r="1.8" fill="currentColor" />
-                          <circle cx="17.5" cy="19.5" r="1.8" fill="currentColor" />
-                        </svg>
-                        <span>{isOutOfStock ? 'Sold Out' : 'Add to Cart'}</span>
-                      </button>
-
-                      <button
-                        className="btn-view-details"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onSelectProduct && onSelectProduct(product);
-                        }}
-                        title="View Full Delicacy Details"
-                        aria-label={`View details for ${product.name}`}
-                      >
-                        <svg viewBox="0 0 20 20" fill="none">
-                          <path
-                            d="M7 4L13 10L7 16"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {filteredProducts.map((product) => (
+              <ShowcaseProductCard
+                key={product.id}
+                product={product}
+                isWishlisted={wishlistItems.some((w) => w.id === product.id)}
+                onSelectProduct={onSelectProduct}
+                onToggleWishlist={onToggleWishlist}
+              />
+            ))}
           </div>
         ) : (
           /* Empty State */

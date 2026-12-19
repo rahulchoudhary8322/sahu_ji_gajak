@@ -54,6 +54,16 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
 $action = $input['action'] ?? ($_GET['action'] ?? 'config');
 
+// Direct website checkout & order placement are disabled: all purchases are handled by Amazon.in.
+// Existing WooCommerce order/shipping/payment modules below remain preserved intact.
+http_response_code(403);
+echo json_encode([
+    'status' => 'error',
+    'code' => 'DIRECT_CHECKOUT_DISABLED',
+    'message' => 'Direct website checkout is disabled. Final price, availability and delivery are subject to Amazon.'
+]);
+exit();
+
 /**
  * -------------------------------------------------------------
  * 1. ACTION: 'config' or 'shipping'

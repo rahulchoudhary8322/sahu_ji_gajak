@@ -1,17 +1,13 @@
 import React from 'react';
 import '../styles/RoyalCollection.css';
+import AmazonPurchaseActions from './AmazonPurchaseActions';
 
 /**
- * Our Royal Collection - 8 Products (4 + 4 Desktop Grid)
- * Directly matching the reference image layout:
- * - Panoramic royal Rajasthani palace background
- * - Arched ornate maroon & gold badge with royal crown
- * - Compact, luxurious spacing matching reference
- * - Exactly 8 uniform product cards with image, price, stars, Add to Cart & view arrow
+ * Our Royal Collection - Featured Showcase Grid
+ * Preserves the exact royal palace card design while routing purchases to Amazon.
  */
 export default function RoyalCollection({
   products = [],
-  onAddToCart,
   onToggleWishlist,
   wishlistItems = [],
   onSelectProduct
@@ -77,10 +73,16 @@ export default function RoyalCollection({
           </div>
         </div>
 
-        {/* The 8 Products Grid: Exactly 4 + 4 on Desktop */}
+        {/* Products Grid */}
+        {products.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '42px 20px', color: '#4A0808', fontFamily: 'Marcellus, serif', fontSize: '16px' }}>
+            No royal delicacies are currently listed. Fresh selections will appear here soon.
+          </div>
+        ) : (
         <div className="royal-products-grid">
           {products.map((product) => {
             const isWishlisted = wishlistItems.some((w) => w.id === product.id);
+            const hasPrice = Number(product.price) > 0;
 
             return (
               <div
@@ -110,17 +112,17 @@ export default function RoyalCollection({
                 {/* Product Image Area */}
                 <div className="product-image-frame">
                   <img
-                    src={product.image || '/assets/products/til_gajak_hd.jpg'}
-                    alt={product.name}
+                    src={product.image || '/assets/uploads/woocommerce-placeholder.webp'}
+                    alt={product.image_alt || product.name}
                     className="product-thumbnail"
                     loading="eager"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/assets/products/til_gajak_hd.jpg';
+                      e.currentTarget.src = '/assets/uploads/woocommerce-placeholder.webp';
                     }}
                   />
-                  {product.is_bestseller && (
-                    <span className="product-tag-bestseller">Royal Pick</span>
+                  {product.featured && (
+                    <span className="product-tag-bestseller">Featured</span>
                   )}
                 </div>
 
@@ -128,72 +130,58 @@ export default function RoyalCollection({
                 <div className="product-details">
                   <h3 className="product-name">{product.name}</h3>
 
-                  {/* Rating Stars & Reviews */}
-                  <div className="product-rating-row">
-                    <span className="stars-gold">★★★★★</span>
-                    <span className="rating-score">{product.rating}</span>
-                    <span className="review-count">({product.reviews})</span>
-                  </div>
-
                   {/* Price Row */}
-                  <div className="product-price-row">
-                    <span className="currency-symbol">₹</span>
-                    <span className="price-value">{product.price}</span>
-                    {product.original_price && (
-                      <span className="original-price">₹{product.original_price}</span>
-                    )}
-                    <span className="weight-badge">{product.weight}</span>
-                  </div>
+                  {(hasPrice || product.weight) && (
+                    <div className="product-price-row">
+                      {hasPrice && (
+                        <>
+                          <span className="currency-symbol">₹</span>
+                          <span className="price-value">{product.price}</span>
+                          {product.original_price && (
+                            <span className="original-price">₹{product.original_price}</span>
+                          )}
+                        </>
+                      )}
+                      {product.weight && (
+                        <span className="weight-badge">{product.weight}</span>
+                      )}
+                    </div>
+                  )}
 
-                  {/* Action Buttons Row */}
+                  {/* Amazon Purchase Actions + View Details */}
                   <div className="product-actions-row">
-                    <button
-                      className="card-add-to-cart-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAddToCart && onAddToCart(product);
-                      }}
-                      title="Add to Royal Cart"
-                    >
-                      <svg className="btn-cart-icon" viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M3 4H5.2L7.2 14.5C7.35 15.3 8.05 15.9 8.85 15.9H18.2C18.95 15.9 19.65 15.35 19.8 14.6L21.3 7.5H6"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <circle cx="9" cy="19.5" r="1.8" fill="currentColor" />
-                        <circle cx="17.5" cy="19.5" r="1.8" fill="currentColor" />
-                      </svg>
-                      <span>Add to Cart</span>
-                    </button>
-
-                    <button
-                      className="card-view-arrow-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectProduct && onSelectProduct(product);
-                      }}
-                      title="View Details"
-                      aria-label="View Details"
-                    >
-                      <svg viewBox="0 0 20 20" fill="none">
-                        <path
-                          d="M7 4L13 10L7 16"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
+                    <AmazonPurchaseActions
+                      product={product}
+                      variant="card"
+                      extraAction={
+                        <button
+                          className="card-view-arrow-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectProduct && onSelectProduct(product);
+                          }}
+                          title="View Details"
+                          aria-label="View Details"
+                        >
+                          <svg viewBox="0 0 20 20" fill="none">
+                            <path
+                              d="M7 4L13 10L7 16"
+                              stroke="currentColor"
+                              strokeWidth="2.2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </button>
+                      }
+                    />
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
+        )}
       </div>
     </section>
   );

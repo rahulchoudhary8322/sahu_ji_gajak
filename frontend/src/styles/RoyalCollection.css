@@ -286,7 +286,7 @@
 .product-image-frame {
   position: relative;
   width: 100%;
-  height: 168px;
+  aspect-ratio: 3 / 4;
   background: radial-gradient(circle at center, #FFFDF8 0%, #F5ECDA 100%);
   border-radius: 7px;
   overflow: hidden;
@@ -300,8 +300,9 @@
 .product-thumbnail {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center center;
+  display: block;
   transition: transform 0.38s ease;
 }
 
@@ -504,10 +505,6 @@
   .royal-products-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-  }
-
-  .product-image-frame {
-    height: 125px;
   }
 
   .product-name {

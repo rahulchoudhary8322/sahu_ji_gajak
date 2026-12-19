@@ -1,21 +1,17 @@
 import React, { useState } from 'react';
 import '../styles/WishlistPage.css';
+import AmazonPurchaseActions from './AmazonPurchaseActions';
 
 /**
  * Royal Wishlist Page
  * Shree Shahi Gajak
- * 
- * Features:
  * - Dynamic grid of saved royal sweets
- * - Full integration with Cart (Move to Basket / Add all to basket)
+ * - Direct Amazon.in purchasing per product
  * - Remove single item or clear entire wishlist with confirmation
- * - Stock availability pill
  * - Direct navigation to Product Details
- * - Regal empty-wishlist state with CTA to Shop All
  */
 export default function WishlistPage({
   items = [],
-  onAddToCart,
   onRemoveFromWishlist,
   onClearWishlist,
   onNavigateShop,
@@ -23,14 +19,6 @@ export default function WishlistPage({
   onSelectProduct
 }) {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
-
-  const handleMoveAllToCart = () => {
-    if (items.length === 0) return;
-    items.forEach((item) => {
-      if (onAddToCart) onAddToCart(item, 1);
-    });
-    if (onClearWishlist) onClearWishlist();
-  };
 
   const handleClearConfirmed = () => {
     setShowClearConfirm(false);
@@ -115,22 +103,6 @@ export default function WishlistPage({
               {items.length} {items.length === 1 ? 'Delicacy Saved' : 'Delicacies Saved'}
             </span>
 
-            {items.length > 1 && (
-              <button
-                className="wishlist-move-all-btn"
-                onClick={handleMoveAllToCart}
-                title="Add all wishlisted items to your Royal Basket"
-              >
-                <span>Move All to Basket</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="btn-basket-icon">
-                  <path d="M6 6h15l-1.68 8.39a2 2 0 0 1-2 1.61H9.68a2 2 0 0 1-2-1.61L6 6z" />
-                  <circle cx="9" cy="20" r="1" />
-                  <circle cx="18" cy="20" r="1" />
-                  <path d="M6 6H3" />
-                </svg>
-              </button>
-            )}
-
             <button
               className="wishlist-clear-all-btn"
               onClick={() => setShowClearConfirm(true)}
@@ -144,10 +116,8 @@ export default function WishlistPage({
         {/* Product Cards Grid */}
         <div className="wishlist-grid">
           {items.map((product) => {
-            const hasDiscount = product.regular_price && product.regular_price > product.price;
-            const savingsPercent = hasDiscount
-              ? Math.round(((product.regular_price - product.price) / product.regular_price) * 100)
-              : 0;
+            const showMrpComparison =
+              Number(product.regular_price) > 0 && Number(product.price) > 0 && Number(product.regular_price) > Number(product.price);
 
             return (
               <div key={product.id} className="wishlist-card">
@@ -170,24 +140,21 @@ export default function WishlistPage({
                   onClick={() => onSelectProduct && onSelectProduct(product)}
                 >
                   <img
-                    src={product.image || '/assets/products/til_gajak_hd.jpg'}
-                    alt={product.name}
+                    src={product.image || '/assets/uploads/woocommerce-placeholder.webp'}
+                    alt={product.image_alt || product.name}
                     className="wishlist-card-img"
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = '/assets/products/til_gajak_hd.jpg';
+                      e.currentTarget.src = '/assets/uploads/woocommerce-placeholder.webp';
                     }}
                   />
                   <div className="wishlist-media-overlay">
                     <span className="view-product-hint">Quick View ✦</span>
                   </div>
 
-                  {hasDiscount && (
-                    <span className="wishlist-discount-badge">{savingsPercent}% OFF</span>
-                  )}
-                  {product.is_bestseller && (
-                    <span className="wishlist-bestseller-badge">Royal Choice</span>
+                  {product.featured && (
+                    <span className="wishlist-bestseller-badge">Featured</span>
                   )}
                 </div>
 
@@ -205,60 +172,41 @@ export default function WishlistPage({
                     {product.name}
                   </h3>
 
-                  {product.rating && (
-                    <div className="wishlist-rating-row">
-                      <span className="rating-stars">★★★★★</span>
-                      <span className="rating-score">{product.rating}</span>
-                      {product.reviews && (
-                        <span className="rating-count">({product.reviews})</span>
+                  {product.weight && (
+                    <div className="wishlist-stock-info">
+                      <span className="stock-weight-pill">{product.weight}</span>
+                    </div>
+                  )}
+
+                  {/* Price */}
+                  {Number(product.price) > 0 && (
+                    <div className="wishlist-price-row">
+                      <span className="wishlist-currency">₹</span>
+                      <span className="wishlist-current-price">{product.price}</span>
+                      {showMrpComparison && (
+                        <span className="wishlist-regular-price">₹{product.regular_price}</span>
                       )}
                     </div>
                   )}
 
-                  <div className="wishlist-stock-info">
-                    <span className="stock-dot in-stock"></span>
-                    <span className="stock-text">In Stock • Fresh Batch</span>
-                    <span className="stock-weight-pill">{product.weight || '500g'}</span>
-                  </div>
-
-                  {/* Price */}
-                  <div className="wishlist-price-row">
-                    <span className="wishlist-currency">₹</span>
-                    <span className="wishlist-current-price">{product.price}</span>
-                    {hasDiscount && (
-                      <span className="wishlist-regular-price">₹{product.regular_price}</span>
-                    )}
-                  </div>
-
                   {/* Actions */}
                   <div className="wishlist-card-actions">
-                    <button
-                      className="wishlist-add-basket-btn"
-                      onClick={() => {
-                        if (onAddToCart) onAddToCart(product, 1);
-                        if (onRemoveFromWishlist) onRemoveFromWishlist(product.id);
-                      }}
-                      title="Move to basket"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="btn-cart-svg">
-                        <path d="M6 6h15l-1.68 8.39a2 2 0 0 1-2 1.61H9.68a2 2 0 0 1-2-1.61L6 6z" />
-                        <circle cx="9" cy="20" r="1" />
-                        <circle cx="18" cy="20" r="1" />
-                        <path d="M6 6H3" />
-                      </svg>
-                      <span>Move to Basket</span>
-                    </button>
-
-                    <button
-                      className="wishlist-view-btn"
-                      onClick={() => onSelectProduct && onSelectProduct(product)}
-                      title="View product details"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="btn-eye-svg">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                        <circle cx="12" cy="12" r="3" />
-                      </svg>
-                    </button>
+                    <AmazonPurchaseActions
+                      product={product}
+                      variant="card"
+                      extraAction={
+                        <button
+                          className="wishlist-view-btn"
+                          onClick={() => onSelectProduct && onSelectProduct(product)}
+                          title="View product details"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="btn-eye-svg">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        </button>
+                      }
+                    />
                   </div>
                 </div>
               </div>
@@ -276,10 +224,10 @@ export default function WishlistPage({
             </div>
           </div>
           <div className="banner-item">
-            <span className="banner-icon">🚚</span>
+            <span className="banner-icon">🛒</span>
             <div className="banner-text">
-              <strong>Free Royal Delivery</strong>
-              <span>On all orders above ₹499 across India</span>
+              <strong>Handled by Amazon.in</strong>
+              <span>Payment, delivery &amp; tracking managed securely on Amazon</span>
             </div>
           </div>
           <div className="banner-item">

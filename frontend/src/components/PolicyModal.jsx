@@ -26,44 +26,32 @@ export default function PolicyModal({ type, onClose }) {
           a: 'Yes, absolutely. We use 100% pure A2 cow desi ghee and supreme organic jaggery without any artificial additives or preservatives.'
         },
         {
-          q: 'Do you deliver across India?',
-          a: 'Yes! We deliver across 27,000+ pin codes in India with express royal packaging within 2 to 4 business days.'
+          q: 'How do I purchase Sahu Ji Gajak products?',
+          a: 'Click BUY NOW or View Product on Amazon on any product to open its official Amazon.in listing. Payment, shipping, and delivery are handled directly by Amazon.'
         }
       ]
     },
     shipping: {
-      title: 'Royal Shipping & Delivery',
-      subtitle: 'Safe, prompt, and royal handling of every order',
+      title: 'Shipping & Delivery via Amazon',
+      subtitle: 'Fulfilment, shipping charges & tracking handled by Amazon.in',
       items: [
         {
-          q: 'Delivery Timelines',
-          a: 'Metro cities: 2-3 business days. Rest of India: 3-5 business days. Remote locations: 5-7 business days.'
+          q: 'Delivery Timelines & Shipping Charges',
+          a: 'Delivery dates, shipping speed, and applicable delivery charges are determined and displayed directly on Amazon.in for your pin code.'
         },
         {
-          q: 'Shipping Charges',
-          a: 'We offer Free Royal Delivery on all orders above ₹499. For orders under ₹499, a flat nominal delivery charge of ₹49 applies.'
-        },
-        {
-          q: 'Special Sweets Packaging',
-          a: 'Our products are packed in moisture-resistant tamper-evident royal tins and cushioned corrugated boxes to prevent breakage in transit.'
+          q: 'Order Tracking',
+          a: 'Once placed on Amazon.in, live shipment tracking is available inside your Amazon Orders section.'
         }
       ]
     },
     returns: {
-      title: 'Returns & Refunds Policy',
-      subtitle: 'Your absolute satisfaction is our royal commitment',
+      title: 'Returns & Refunds via Amazon',
+      subtitle: 'Handled under Amazon.in order policies',
       items: [
         {
-          q: 'Damaged or Tampered Package',
-          a: 'If your shipment arrives damaged or tampered, please contact our helpline within 24 hours of delivery. We will promptly dispatch a replacement or issue a full refund.'
-        },
-        {
-          q: 'Refund Processing Time',
-          a: 'Refunds are credited back to your original payment method (UPI, Netbanking, Cards) within 3 to 5 business days via Razorpay.'
-        },
-        {
-          q: 'Perishable Goods Return',
-          a: 'As our products are perishable traditional food items, we do not accept returns once opened, but customer satisfaction is 100% guaranteed.'
+          q: 'Returns, Replacements & Refunds',
+          a: 'All order support, replacement requests, and refunds for purchases made through our Amazon product links are processed directly through Amazon.in in accordance with Amazon’s applicable policy.'
         }
       ]
     },
@@ -104,20 +92,12 @@ export default function PolicyModal({ type, onClose }) {
       ]
     },
     checkout: {
-      title: 'Royal Express Checkout',
-      subtitle: 'Secure payments powered by Razorpay, UPI & Net Banking',
+      title: 'Checkout & Payments via Amazon',
+      subtitle: 'All purchases are completed securely on Amazon.in',
       items: [
         {
-          q: 'Accepted Payment Methods',
-          a: 'We accept all major UPI apps (Google Pay, PhonePe, Paytm), Credit/Debit Cards (Visa, Mastercard, RuPay), Net Banking, and Cash on Delivery (COD) in select pin codes.'
-        },
-        {
-          q: 'Safe & Secure Transaction',
-          a: 'Your payments are encrypted with 256-bit bank-grade SSL security through Razorpay. No card details are ever stored on our servers.'
-        },
-        {
-          q: 'Express Despatch & Tracking',
-          a: 'Orders placed before 2:00 PM are dispatched on the same day from Jaipur in premium sealed protective tins with live SMS tracking.'
+          q: 'Payment & Checkout',
+          a: 'All payment methods, final pricing, availability, and order placement are handled securely on Amazon.in.'
         }
       ]
     }

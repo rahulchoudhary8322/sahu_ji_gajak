@@ -1,17 +1,14 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import '../styles/ProductDetailPage.css';
+import AmazonPurchaseActions from './AmazonPurchaseActions';
+import ShowcaseProductCard from './ShowcaseProductCard';
+import { getRelatedProducts } from '../utils/recommendations';
 
 /**
- * Royal Product Detail Page
- * Shree Shahi Gajak
- * 
- * Features:
- * - Breadcrumbs navigation
- * - Main image with click-to-zoom & smooth gallery thumbnail switcher
- * - Dynamic price calculation based on real WooCommerce variations
- * - Stock status, quantity stepper, Add to Cart, Buy Now, Wishlist
- * - Information tabs: Description, Ingredients, Details, Shipping, Reviews
- * - "You May Also Like" related products section
+ * Royal Product Detail Page (Genuine Admin-Saved Showcase + Amazon Redirect)
+ * - Displays only real data entered by the administrator
+ * - Hides all empty optional sections cleanly
+ * - Redirects BUY NOW & View Product on Amazon ↗ directly to the product's saved Amazon URL
  */
 export default function ProductDetailPage({
   product,
@@ -20,124 +17,140 @@ export default function ProductDetailPage({
   onNavigateHome,
   onNavigateShop,
   onSelectProduct,
-  onAddToCart,
   onToggleWishlist,
-  wishlistItems = [],
-  onBuyNow
+  wishlistItems = []
 }) {
   if (!product) return null;
 
-  const FALLBACK_PRODUCT_IMAGE = '/assets/products/til_gajak_hd.jpg';
+  const FALLBACK_PRODUCT_IMAGE = '/assets/uploads/woocommerce-placeholder.webp';
 
-  // Active Gallery Image
-  const [activeImage, setActiveImage] = useState(
-    product.image || FALLBACK_PRODUCT_IMAGE
-  );
+  const galleryMedia = useMemo(() => {
+    const items = [];
+    const seen = new Set();
 
-  // Zoom overlay modal state
-  const [isZoomOpen, setIsZoomOpen] = useState(false);
-
-  // Selected Variation / Pack Size
-  const variations = product.variations || [];
-  const defaultVariation = variations.length > 0 ? variations[0] : null;
-  const [selectedVar, setSelectedVar] = useState(defaultVariation);
-  const [selectedWeight, setSelectedWeight] = useState(
-    defaultVariation ? defaultVariation.weight : (product.weight || '500g')
-  );
-
-  // Quantity
-  const [quantity, setQuantity] = useState(1);
-
-  // Active Information Tab
-  const [activeTab, setActiveTab] = useState('description');
-
-  // Add to cart feedback
-  const [addedNotice, setAddedNotice] = useState(false);
-
-  // Reset state when product changes
-  useEffect(() => {
-    setActiveImage(product.image || FALLBACK_PRODUCT_IMAGE);
-    const firstVar = product.variations && product.variations.length > 0 ? product.variations[0] : null;
-    setSelectedVar(firstVar);
-    setSelectedWeight(firstVar ? firstVar.weight : (product.weight || '500g'));
-    setQuantity(1);
-    setActiveTab('description');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [product]);
-
-  // Gallery array
-  const galleryImages = useMemo(() => {
-    const list = [];
-    if (product.image) list.push(product.image);
-    if (Array.isArray(product.gallery)) {
-      product.gallery.forEach((img) => {
-        if (img && !list.includes(img)) list.push(img);
+    if (Array.isArray(product.gallery_items) && product.gallery_items.length > 0) {
+      product.gallery_items.forEach((entry) => {
+        const url = typeof entry === 'string' ? entry : entry?.url;
+        if (url && !seen.has(url)) {
+          seen.add(url);
+          items.push({
+            url,
+            alt: (typeof entry === 'object' && entry?.alt) ? entry.alt : (product.image_alt || product.name)
+          });
+        }
       });
     }
-    if (list.length === 0) list.push('/assets/products/til_gajak_hd.jpg');
-    return list;
+
+    if (product.image && !seen.has(product.image)) {
+      seen.add(product.image);
+      items.unshift({
+        url: product.image,
+        alt: product.image_alt || product.name
+      });
+    }
+
+    if (Array.isArray(product.gallery)) {
+      product.gallery.forEach((url) => {
+        if (url && !seen.has(url)) {
+          seen.add(url);
+          items.push({ url, alt: product.name });
+        }
+      });
+    }
+
+    if (items.length === 0) {
+      items.push({ url: FALLBACK_PRODUCT_IMAGE, alt: product.name });
+    }
+    return items;
   }, [product]);
 
-  // Current calculated price based on variation
-  const currentPrice = selectedVar ? selectedVar.price : product.price;
-  const currentRegPrice = selectedVar
-    ? (selectedVar.regular_price || selectedVar.price)
-    : (product.regular_price || product.price);
-  const hasDiscount = currentRegPrice > currentPrice;
-  const discountPercent = hasDiscount
-    ? Math.round(((currentRegPrice - currentPrice) / currentRegPrice) * 100)
-    : 0;
+  const [activeMedia, setActiveMedia] = useState(galleryMedia[0]);
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
 
-  const isOutOfStock =
-    (selectedVar && selectedVar.stock_status === 'outofstock') ||
-    product.stock_status === 'outofstock';
+  // Build available bottom tabs strictly from non-empty genuine admin data
+  const keyFeatures = Array.isArray(product.key_features) ? product.key_features.filter(Boolean) : [];
+  const ingredients = Array.isArray(product.ingredients) ? product.ingredients.filter(Boolean) : [];
+  const hasDescriptionContent = Boolean(product.description || product.short_description || keyFeatures.length > 0);
+  const hasFoodDetails = Boolean(
+    product.weight ||
+    product.shelf_life ||
+    product.storage_instructions ||
+    product.dietary_type ||
+    product.allergen_info ||
+    product.nutritional_info ||
+    product.manufacturer ||
+    product.manufacturer_address ||
+    product.country_of_origin ||
+    product.fssai_license
+  );
+
+  const availableTabs = useMemo(() => {
+    const tabs = [];
+    if (hasDescriptionContent) tabs.push({ id: 'description', label: '✦ Description & Features' });
+    if (ingredients.length > 0) tabs.push({ id: 'ingredients', label: '🌿 Ingredients' });
+    if (hasFoodDetails) tabs.push({ id: 'details', label: '📋 Product & Food Details' });
+    return tabs;
+  }, [hasDescriptionContent, ingredients.length, hasFoodDetails]);
+
+  const [activeTab, setActiveTab] = useState(availableTabs[0]?.id || '');
+
+  useEffect(() => {
+    setActiveMedia(galleryMedia[0]);
+    setActiveTab(availableTabs[0]?.id || '');
+    setIsZoomOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [product, galleryMedia, availableTabs]);
+
+  // Pricing only when supplied by admin (MRP / Selling Price)
+  const mrpVal = product.mrp != null ? Number(product.mrp) : (product.regular_price != null ? Number(product.regular_price) : null);
+  const sellVal = product.selling_price != null ? Number(product.selling_price) : (product.price != null ? Number(product.price) : null);
+  const displayPrice = sellVal && sellVal > 0 ? sellVal : (mrpVal && mrpVal > 0 ? mrpVal : null);
+  const hasDisplayPrice = displayPrice !== null && displayPrice > 0;
+  const showMrpComparison = Boolean(hasDisplayPrice && mrpVal && mrpVal > displayPrice);
 
   const isWishlisted = wishlistItems.some((w) => w.id === product.id);
 
-  // Related products from the same category
-  const relatedProducts = useMemo(() => {
-    return allProducts
-      .filter((p) => p.id !== product.id)
-      .filter((p) => {
-        if (p.category === product.category) return true;
-        if (Array.isArray(p.categories) && Array.isArray(product.categories)) {
-          return p.categories.some((c) => product.categories.includes(c));
-        }
-        return false;
-      })
-      .slice(0, 4);
-  }, [allProducts, product]);
+  // Genuine published recommendations: prioritize same category, fallback to other categories
+  const relatedProducts = useMemo(
+    () => getRelatedProducts(product, allProducts, 8),
+    [product, allProducts]
+  );
 
-  const handleVariationSelect = (v) => {
-    setSelectedVar(v);
-    setSelectedWeight(v.weight);
-  };
+  const relatedTrackRef = useRef(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
 
-  const handleAdd = () => {
-    const itemToAdd = {
-      ...product,
-      price: currentPrice,
-      weight: selectedWeight,
-      variation_id: selectedVar ? selectedVar.id : null
-    };
-    if (onAddToCart) onAddToCart(itemToAdd, quantity);
-
-    setAddedNotice(true);
-    setTimeout(() => setAddedNotice(false), 1800);
-  };
-
-  const handleBuyNowClick = () => {
-    const itemToAdd = {
-      ...product,
-      price: currentPrice,
-      weight: selectedWeight,
-      variation_id: selectedVar ? selectedVar.id : null
-    };
-    if (onBuyNow) {
-      onBuyNow(itemToAdd, quantity);
-    } else if (onAddToCart) {
-      onAddToCart(itemToAdd, quantity);
+  const updateRelatedScrollState = useCallback(() => {
+    const el = relatedTrackRef.current;
+    if (!el) {
+      setCanScrollPrev(false);
+      setCanScrollNext(false);
+      return;
     }
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setCanScrollPrev(el.scrollLeft > 4);
+    setCanScrollNext(maxScroll > 4 && el.scrollLeft < maxScroll - 4);
+  }, []);
+
+  useEffect(() => {
+    const el = relatedTrackRef.current;
+    if (el) el.scrollTo({ left: 0, behavior: 'auto' });
+    const raf = window.requestAnimationFrame(updateRelatedScrollState);
+    window.addEventListener('resize', updateRelatedScrollState);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateRelatedScrollState);
+    };
+  }, [relatedProducts, updateRelatedScrollState]);
+
+  const handleScrollRelated = (direction) => {
+    const el = relatedTrackRef.current;
+    if (!el) return;
+    const distance = Math.max(240, Math.round(el.clientWidth * 0.85));
+    el.scrollBy({
+      left: direction === 'next' ? distance : -distance,
+      behavior: 'smooth'
+    });
   };
 
   return (
@@ -152,8 +165,12 @@ export default function ProductDetailPage({
           <button className="breadcrumb-link" onClick={onNavigateShop || onBack}>
             Shop All
           </button>
-          <span className="breadcrumb-sep">/</span>
-          <span className="breadcrumb-cat">{product.category}</span>
+          {product.category && (
+            <>
+              <span className="breadcrumb-sep">/</span>
+              <span className="breadcrumb-cat">{product.category}</span>
+            </>
+          )}
           <span className="breadcrumb-sep">/</span>
           <span className="breadcrumb-current">{product.name}</span>
         </div>
@@ -162,15 +179,12 @@ export default function ProductDetailPage({
       <div className="product-detail-container">
         {/* TOP SECTION: 2-COLUMN DISPLAY */}
         <div className="product-showcase-grid">
-          {/* ====================================================
-              LEFT COLUMN: MAIN IMAGE & THUMBNAIL GALLERY
-             ==================================================== */}
+          {/* LEFT COLUMN: MAIN IMAGE, GALLERY THUMBNAILS & OPTIONAL VIDEO */}
           <div className="showcase-left-col">
-            {/* Main Image Frame with Zoom Overlay Trigger */}
             <div className="main-image-frame" onClick={() => setIsZoomOpen(true)}>
               <img
-                src={activeImage}
-                alt={product.name}
+                src={activeMedia?.url || FALLBACK_PRODUCT_IMAGE}
+                alt={activeMedia?.alt || product.name}
                 className="main-display-image"
                 loading="eager"
                 onError={(e) => {
@@ -179,18 +193,13 @@ export default function ProductDetailPage({
                 }}
               />
 
-              {/* Badges */}
-              <div className="frame-badges">
-                {hasDiscount && (
-                  <span className="frame-badge badge-sale">{discountPercent}% OFF</span>
-                )}
-                {product.is_bestseller && (
-                  <span className="frame-badge badge-bestseller">Royal Heritage</span>
-                )}
-              </div>
+              {product.featured && (
+                <div className="frame-badges">
+                  <span className="frame-badge badge-bestseller">Featured</span>
+                </div>
+              )}
 
-              {/* Click-to-Zoom Tooltip Pill */}
-              <div className="zoom-hint-pill" title="Click to expand full resolution">
+              <div className="zoom-hint-pill" title="Click to expand">
                 <svg viewBox="0 0 24 24" fill="none" className="zoom-icon">
                   <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
                   <path d="M16.5 16.5L21.5 21.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -199,26 +208,24 @@ export default function ProductDetailPage({
                 <span>Click to Zoom</span>
               </div>
 
-              {/* Corner Brackets */}
               <span className="frame-corner c-tl" />
               <span className="frame-corner c-tr" />
               <span className="frame-corner c-bl" />
               <span className="frame-corner c-br" />
             </div>
 
-            {/* Thumbnail Carousel Row */}
-            {galleryImages.length > 1 && (
+            {galleryMedia.length > 1 && (
               <div className="thumbnails-row">
-                {galleryImages.map((img, idx) => (
+                {galleryMedia.map((item, idx) => (
                   <button
                     key={idx}
-                    className={`thumb-btn ${activeImage === img ? 'active' : ''}`}
-                    onClick={() => setActiveImage(img)}
-                    title={`View perspective ${idx + 1}`}
+                    className={`thumb-btn ${activeMedia?.url === item.url ? 'active' : ''}`}
+                    onClick={() => setActiveMedia(item)}
+                    title={item.alt || `View image ${idx + 1}`}
                   >
                     <img
-                      src={img}
-                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      src={item.url}
+                      alt={item.alt || `${product.name} thumbnail ${idx + 1}`}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
@@ -229,516 +236,318 @@ export default function ProductDetailPage({
               </div>
             )}
 
-            {/* Quality Seals / Trust Badges */}
-            <div className="heritage-trust-strip">
-              <div className="trust-item">
-                <span className="trust-icon">🌿</span>
-                <div className="trust-text">
-                  <strong>100% Pure Veg</strong>
-                  <span>No Animal Fat</span>
-                </div>
+            {/* Optional Admin-Uploaded Product Video */}
+            {product.video_url && (
+              <div className="product-video-showcase" style={{ marginTop: '14px', borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(212,175,55,0.3)', background: '#140505' }}>
+                <video
+                  src={product.video_url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  style={{ width: '100%', maxHeight: '320px', display: 'block' }}
+                />
               </div>
-              <div className="trust-item">
-                <span className="trust-icon">🧈</span>
-                <div className="trust-text">
-                  <strong>Pure Desi Ghee</strong>
-                  <span>Traditional Bilona</span>
-                </div>
+            )}
+
+            {/* Genuine Food Attribute Seals (rendered only if admin supplied them) */}
+            {(product.dietary_type || product.country_of_origin || product.fssai_license) && (
+              <div className="heritage-trust-strip">
+                {product.dietary_type && (
+                  <div className="trust-item">
+                    <span className="trust-icon">{product.dietary_type === 'Vegetarian' ? '🟢' : '🔴'}</span>
+                    <div className="trust-text">
+                      <strong>{product.dietary_type}</strong>
+                      <span>Dietary Type</span>
+                    </div>
+                  </div>
+                )}
+                {product.country_of_origin && (
+                  <div className="trust-item">
+                    <span className="trust-icon">🇮🇳</span>
+                    <div className="trust-text">
+                      <strong>{product.country_of_origin}</strong>
+                      <span>Country of Origin</span>
+                    </div>
+                  </div>
+                )}
+                {product.fssai_license && (
+                  <div className="trust-item">
+                    <span className="trust-icon">🛡️</span>
+                    <div className="trust-text">
+                      <strong>FSSAI Licensed</strong>
+                      <span>{product.fssai_license}</span>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="trust-item">
-                <span className="trust-icon">👑</span>
-                <div className="trust-text">
-                  <strong>Jaipur Craft</strong>
-                  <span>Since 1952</span>
-                </div>
-              </div>
-              <div className="trust-item">
-                <span className="trust-icon">🔒</span>
-                <div className="trust-text">
-                  <strong>Airtight Fresh</strong>
-                  <span>Sealed Crispness</span>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* ====================================================
-              RIGHT COLUMN: PRODUCT DETAILS & ORDERING
-             ==================================================== */}
+          {/* RIGHT COLUMN: GENUINE PRODUCT INFO & AMAZON REDIRECT */}
           <div className="showcase-right-col">
-            {/* Category & Origin Tag */}
             <div className="product-meta-header">
-              <span className="product-category-tag">{product.category}</span>
-              <span className="product-origin-tag">✦ Authentic Rajasthan Royal Recipe</span>
-            </div>
-
-            {/* Main Product Heading */}
-            <h1 className="product-title">{product.name}</h1>
-
-            {/* Ratings & Verified Reviews */}
-            <div className="product-rating-strip">
-              <div className="stars-cluster">
-                <span className="gold-stars">★★★★★</span>
-                <span className="rating-score">{product.rating || '4.8'}</span>
-              </div>
-              <span className="rating-divider">•</span>
-              <span className="reviews-label">
-                {product.reviews_count || product.reviews || '850'} Verified Royal Reviews
-              </span>
-              <span className="rating-divider">•</span>
-              <span className="sku-label">SKU: SSG-{product.id}</span>
-            </div>
-
-            {/* Price Box */}
-            <div className="product-pricing-card">
-              <div className="price-row">
-                <span className="price-curr">₹</span>
-                <span className="price-val">{currentPrice}</span>
-                {hasDiscount && (
-                  <span className="price-original-val">₹{currentRegPrice}</span>
-                )}
-                {hasDiscount && (
-                  <span className="discount-tag">Save ₹{currentRegPrice - currentPrice} ({discountPercent}%)</span>
-                )}
-              </div>
-              <p className="price-tax-note">
-                Inclusive of all taxes • <strong>Free Royal Express Shipping</strong> on orders above ₹499
-              </p>
-            </div>
-
-            {/* Stock Availability */}
-            <div className="stock-status-row">
-              {isOutOfStock ? (
-                <div className="stock-badge badge-out">
-                  <span className="status-dot dot-red" />
-                  <span>Currently Sold Out — Fresh Batch In Woodfire Kiln</span>
-                </div>
-              ) : (
-                <div className="stock-badge badge-in">
-                  <span className="status-dot dot-green" />
-                  <span>In Stock — Freshly Handcrafted & Ready for Royal Dispatch</span>
-                </div>
+              {product.category && (
+                <span className="product-category-tag">{product.category}</span>
+              )}
+              {product.dietary_type && (
+                <span className="product-origin-tag">✦ {product.dietary_type}</span>
               )}
             </div>
 
-            {/* Short Description */}
-            <p className="product-short-desc">
-              {product.short_description || product.description}
-            </p>
+            <h1 className="product-title">{product.name}</h1>
 
-            {/* Pack Size / Weight Variations Selection */}
-            {variations.length > 0 ? (
-              <div className="option-section-block">
-                <div className="option-label-row">
-                  <span className="option-label">Select Pack Size / Weight:</span>
-                  <span className="option-selected-hint">Selected: <strong>{selectedWeight}</strong></span>
-                </div>
-                <div className="weight-chips-row">
-                  {variations.map((v) => {
-                    const isSelected = selectedVar && selectedVar.id === v.id;
-                    return (
-                      <button
-                        key={v.id}
-                        className={`weight-chip-btn ${isSelected ? 'selected' : ''}`}
-                        onClick={() => handleVariationSelect(v)}
-                      >
-                        <span className="chip-weight">{v.weight}</span>
-                        <span className="chip-price">₹{v.price}</span>
-                        {isSelected && <span className="chip-check">✓</span>}
-                      </button>
-                    );
-                  })}
-                </div>
+            {product.sku && (
+              <div className="product-rating-strip">
+                <span className="sku-label">SKU: {product.sku}</span>
               </div>
-            ) : (
+            )}
+
+            {/* Optional Price Box (shown only when admin saved MRP or Selling Price) */}
+            {hasDisplayPrice && (
+              <div className="product-pricing-card">
+                <div className="price-row">
+                  <span className="price-curr">₹</span>
+                  <span className="price-val">{displayPrice}</span>
+                  {showMrpComparison && (
+                    <span className="price-original-val">MRP ₹{mrpVal}</span>
+                  )}
+                </div>
+                <p className="price-tax-note">
+                  Final price, availability and delivery are subject to Amazon.
+                </p>
+              </div>
+            )}
+
+            {/* Net Weight (if supplied) */}
+            {product.weight && (
               <div className="option-section-block">
                 <div className="option-label-row">
-                  <span className="option-label">Standard Pack Size:</span>
-                  <span className="option-selected-hint"><strong>{selectedWeight}</strong></span>
+                  <span className="option-label">Net Weight:</span>
+                  <span className="option-selected-hint"><strong>{product.weight}</strong></span>
                 </div>
               </div>
             )}
 
-            {/* Quantity Stepper & CTA Buttons */}
+            {/* Short Description (if supplied) */}
+            {product.short_description && (
+              <p className="product-short-desc">{product.short_description}</p>
+            )}
+
+            {/* Amazon Purchase Actions + Wishlist */}
             <div className="purchasing-actions-block">
-              <div className="qty-row">
-                <span className="qty-label">Quantity:</span>
-                <div className="qty-stepper-box">
+              <AmazonPurchaseActions
+                product={product}
+                variant="detail"
+                extraAction={
                   <button
-                    className="stepper-btn"
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    disabled={quantity <= 1 || isOutOfStock}
-                    aria-label="Decrease quantity"
+                    className={`btn-wishlist-toggle ${isWishlisted ? 'active' : ''}`}
+                    onClick={() => onToggleWishlist && onToggleWishlist(product)}
+                    title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+                    aria-label="Wishlist"
                   >
-                    −
+                    <svg viewBox="0 0 24 24" fill={isWishlisted ? '#D32F2F' : 'none'}>
+                      <path
+                        d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z"
+                        stroke={isWishlisted ? '#D32F2F' : '#8A5D18'}
+                        strokeWidth="2"
+                      />
+                    </svg>
                   </button>
-                  <span className="stepper-value">{quantity}</span>
-                  <button
-                    className="stepper-btn"
-                    onClick={() => setQuantity(quantity + 1)}
-                    disabled={isOutOfStock}
-                    aria-label="Increase quantity"
-                  >
-                    +
-                  </button>
-                </div>
-                <span className="subtotal-display">
-                  Subtotal: <strong>₹{currentPrice * quantity}</strong>
-                </span>
-              </div>
-
-              {/* Main CTA Buttons Row */}
-              <div className="action-buttons-row">
-                {/* Add to Cart */}
-                <button
-                  className={`btn-add-cart-primary ${addedNotice ? 'added' : ''}`}
-                  onClick={handleAdd}
-                  disabled={isOutOfStock}
-                >
-                  <svg className="btn-icon" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M3 4H5.2L7.2 14.5C7.35 15.3 8.05 15.9 8.85 15.9H18.2C18.95 15.9 19.65 15.35 19.8 14.6L21.3 7.5H6"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="9" cy="19.5" r="1.8" fill="currentColor" />
-                    <circle cx="17.5" cy="19.5" r="1.8" fill="currentColor" />
-                  </svg>
-                  <span>{addedNotice ? '✓ Added to Royal Basket!' : 'Add to Royal Basket'}</span>
-                </button>
-
-                {/* Buy Now Button */}
-                <button
-                  className="btn-buy-now-gold"
-                  onClick={handleBuyNowClick}
-                  disabled={isOutOfStock}
-                >
-                  <span>👑 Buy Now</span>
-                </button>
-
-                {/* Wishlist Button */}
-                <button
-                  className={`btn-wishlist-toggle ${isWishlisted ? 'active' : ''}`}
-                  onClick={() => onToggleWishlist && onToggleWishlist(product)}
-                  title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-                  aria-label="Wishlist"
-                >
-                  <svg viewBox="0 0 24 24" fill={isWishlisted ? '#D32F2F' : 'none'}>
-                    <path
-                      d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z"
-                      stroke={isWishlisted ? '#D32F2F' : '#8A5D18'}
-                      strokeWidth="2"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Guarantees Strip */}
-            <div className="quick-guarantees-grid">
-              <div className="guarantee-cell">
-                <span className="g-icon">🚀</span>
-                <span>Fast 48h Dispatch</span>
-              </div>
-              <div className="guarantee-cell">
-                <span className="g-icon">💯</span>
-                <span>Authentic Taste Guarantee</span>
-              </div>
-              <div className="guarantee-cell">
-                <span className="g-icon">🛡️</span>
-                <span>Safe & Secure Checkout</span>
-              </div>
+                }
+              />
             </div>
           </div>
         </div>
 
-        {/* ====================================================
-            BOTTOM SECTION: 5 TABBED PRODUCT INFORMATION
-           ==================================================== */}
-        <section className="product-information-tabs-section">
-          {/* Tabs Navigation Header */}
-          <div className="tabs-nav-bar" role="tablist">
-            <button
-              role="tab"
-              aria-selected={activeTab === 'description'}
-              className={`tab-btn ${activeTab === 'description' ? 'active' : ''}`}
-              onClick={() => setActiveTab('description')}
-            >
-              ✦ Description
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTab === 'ingredients'}
-              className={`tab-btn ${activeTab === 'ingredients' ? 'active' : ''}`}
-              onClick={() => setActiveTab('ingredients')}
-            >
-              🌿 Royal Ingredients
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTab === 'details'}
-              className={`tab-btn ${activeTab === 'details' ? 'active' : ''}`}
-              onClick={() => setActiveTab('details')}
-            >
-              📋 Product Details
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTab === 'shipping'}
-              className={`tab-btn ${activeTab === 'shipping' ? 'active' : ''}`}
-              onClick={() => setActiveTab('shipping')}
-            >
-              📦 Shipping & Delivery
-            </button>
-            <button
-              role="tab"
-              aria-selected={activeTab === 'reviews'}
-              className={`tab-btn ${activeTab === 'reviews' ? 'active' : ''}`}
-              onClick={() => setActiveTab('reviews')}
-            >
-              ★ Customer Reviews ({product.reviews_count || '1.2k+'})
-            </button>
-          </div>
-
-          {/* Active Tab Panel */}
-          <div className="tab-content-panel">
-            {/* 1. Description */}
-            {activeTab === 'description' && (
-              <div className="tab-pane-fade">
-                <h3 className="tab-pane-title">The Royal Jaipur Tradition</h3>
-                <p className="tab-pane-text">
-                  {product.description ||
-                    'Sahu Ji Gajak is prepared using our grandfather’s century-old artisanal recipe. Pure Kolhapuri sugarcane jaggery is gently caramelized over controlled woodfire stoves and blended with hand-roasted winter sesame seeds. Master craftsmen beat the mixture repeatedly with heavy wooden mallets to introduce thousands of airy microscopic layers, delivering an unmatched feather-light crunch that melts on your palate.'}
-                </p>
-                <div className="features-bullet-grid">
-                  <div className="feature-bullet">
-                    <span className="bullet-crest">❖</span>
-                    <div>
-                      <strong>Slow Embers Roasting:</strong> Sesame seeds are toasted to a fragrant golden hazel color without any burning.
-                    </div>
-                  </div>
-                  <div className="feature-bullet">
-                    <span className="bullet-crest">❖</span>
-                    <div>
-                      <strong>Traditional Wooden Mallet Beating:</strong> Over 400 rhythmic strikes to produce feather-light crunchy layers.
-                    </div>
-                  </div>
-                  <div className="feature-bullet">
-                    <span className="bullet-crest">❖</span>
-                    <div>
-                      <strong>Pure Desi Ghee Infusion:</strong> Fragrant aroma and soft, melt-in-the-mouth texture with zero stickiness.
-                    </div>
-                  </div>
-                  <div className="feature-bullet">
-                    <span className="bullet-crest">❖</span>
-                    <div>
-                      <strong>Zero Additives:</strong> Free from artificial preservatives, artificial flavors, liquid glucose, or synthetic food colors.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* 2. Ingredients */}
-            {activeTab === 'ingredients' && (
-              <div className="tab-pane-fade">
-                <h3 className="tab-pane-title">100% Natural Royal Ingredients</h3>
-                <p className="tab-pane-text">
-                  Every ingredient is hand-inspected for purity and freshness before entering our royal kitchen.
-                </p>
-                <div className="ingredients-pill-grid">
-                  {(product.ingredients || [
-                    'Hand-Selected White Sesame (Til)',
-                    'Pure Desi Ghee',
-                    'Organic Kolhapuri Jaggery (Gur)',
-                    'Green Cardamom (Elaichi)',
-                    'Kewra Water Essence'
-                  ]).map((ing, idx) => (
-                    <div key={idx} className="royal-ingredient-card">
-                      <span className="ing-icon">✦</span>
-                      <span className="ing-name">{ing}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="allergen-note">
-                  <strong>Allergen Information:</strong> Contains Sesame Seeds and Milk Solid (Desi Ghee). May contain traces of tree nuts (Cashews, Almonds, Pistachios).
-                </div>
-              </div>
-            )}
-
-            {/* 3. Product Details */}
-            {activeTab === 'details' && (
-              <div className="tab-pane-fade">
-                <h3 className="tab-pane-title">Product Specifications</h3>
-                <div className="details-specs-table">
-                  <div className="spec-row">
-                    <span className="spec-key">Net Weight:</span>
-                    <span className="spec-val">{selectedWeight} (Airtight Sealed)</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Dietary Type:</span>
-                    <span className="spec-val">100% Vegetarian (Green Dot)</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Shelf Life:</span>
-                    <span className="spec-val">90 Days from the date of manufacturing</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Storage Instructions:</span>
-                    <span className="spec-val">Store in an airtight container in a cool, dry place away from direct sunlight. Do not refrigerate.</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Place of Origin:</span>
-                    <span className="spec-val">Jaipur, Rajasthan, India</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Manufacturer:</span>
-                    <span className="spec-val">Sahu Ji Gajak Bhandar, Johari Bazaar, Jaipur, Rajasthan</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* 4. Shipping & Delivery */}
-            {activeTab === 'shipping' && (
-              <div className="tab-pane-fade">
-                <h3 className="tab-pane-title">Pan-India Royal Dispatch</h3>
-                <p className="tab-pane-text">
-                  We take utmost care to ensure your delicate gajak arrives in perfect, crispy, unbroken condition.
-                </p>
-                <div className="shipping-steps-grid">
-                  <div className="shipping-step-card">
-                    <span className="step-num">1</span>
-                    <h4>Fresh Woodfire Baking</h4>
-                    <p>Prepared daily in small batches so you always receive maximum crispness.</p>
-                  </div>
-                  <div className="shipping-step-card">
-                    <span className="step-num">2</span>
-                    <h4>Airtight Foil Sealed</h4>
-                    <p>Packaged in food-grade, vacuum-sealed tins to lock out winter humidity.</p>
-                  </div>
-                  <div className="shipping-step-card">
-                    <span className="step-num">3</span>
-                    <h4>Cushioned Packaging</h4>
-                    <p>Heavy-duty bubble wrap and reinforced royal boxes prevent transit breakage.</p>
-                  </div>
-                  <div className="shipping-step-card">
-                    <span className="step-num">4</span>
-                    <h4>Express Delivery</h4>
-                    <p>Delivered within 2 to 4 business days via Bluedart / Delhivery Express with live tracking.</p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* 5. Customer Reviews */}
-            {activeTab === 'reviews' && (
-              <div className="tab-pane-fade">
-                <div className="reviews-summary-bar">
-                  <div className="reviews-big-score">
-                    <span className="big-num">{product.rating || '4.8'}</span>
-                    <div className="big-stars">★★★★★</div>
-                    <span className="big-count">Based on {product.reviews_count || '1,240'} verified reviews</span>
-                  </div>
-                  <div className="reviews-badge-trust">
-                    <span>👑 99.4% of Royal Connoisseurs recommend this gajak</span>
-                  </div>
-                </div>
-
-                {/* Review Cards */}
-                <div className="reviews-list">
-                  <div className="royal-review-item">
-                    <div className="review-item-header">
-                      <div className="reviewer-info">
-                        <strong>Rajeshwari Rathore</strong>
-                        <span className="verified-pill">✓ Verified Buyer • Jaipur</span>
-                      </div>
-                      <span className="review-date">October 28, 2026</span>
-                    </div>
-                    <div className="review-stars">★★★★★</div>
-                    <p className="review-body">
-                      "Unbelievable texture and crunch! It took me straight back to childhood winter mornings in Jaipur. The jaggery flavor is pure and earthy, and the desi ghee aroma is unmistakable. Arrived in pristine condition with zero broken pieces."
-                    </p>
-                  </div>
-
-                  <div className="royal-review-item">
-                    <div className="review-item-header">
-                      <div className="reviewer-info">
-                        <strong>Vikramaditya Sharma</strong>
-                        <span className="verified-pill">✓ Verified Buyer • New Delhi</span>
-                      </div>
-                      <span className="review-date">October 15, 2026</span>
-                    </div>
-                    <div className="review-stars">★★★★★</div>
-                    <p className="review-body">
-                      "Ordered 4 boxes for Diwali gifting and everyone called me back asking where I bought them! The packaging is regal, the gajak is thin, crisp, and delightfully fresh. Best Gajak in India without a doubt."
-                    </p>
-                  </div>
-
-                  <div className="royal-review-item">
-                    <div className="review-item-header">
-                      <div className="reviewer-info">
-                        <strong>Ananya Singhania</strong>
-                        <span className="verified-pill">✓ Verified Buyer • Mumbai</span>
-                      </div>
-                      <span className="review-date">September 30, 2026</span>
-                    </div>
-                    <div className="review-stars">★★★★★</div>
-                    <p className="review-body">
-                      "Pure desi ghee aroma hits you the moment you unseal the tin. It melts like cotton candy in the mouth without sticking to teeth. Truly deserving of the royal title!"
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ====================================================
-            RELATED PRODUCTS: "YOU MAY ALSO LIKE"
-           ==================================================== */}
-        {relatedProducts.length > 0 && (
-          <section className="related-products-section">
-            <div className="related-header">
-              <div className="related-crest">❖</div>
-              <h2 className="related-title">You May Also Like</h2>
-              <p className="related-subtitle">Royal Complements from the Same Hearth</p>
+        {/* BOTTOM SECTION: GENUINE PRODUCT INFORMATION TABS (HIDDEN WHEN EMPTY) */}
+        {availableTabs.length > 0 && (
+          <section className="product-information-tabs-section">
+            <div className="tabs-nav-bar" role="tablist">
+              {availableTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            <div className="related-grid">
-              {relatedProducts.map((rel) => (
-                <div
-                  key={rel.id}
-                  className="related-product-card"
-                  onClick={() => onSelectProduct && onSelectProduct(rel)}
-                >
-                  <div className="related-img-frame">
-                    <img src={rel.image} alt={rel.name} loading="lazy" />
-                  </div>
-                  <div className="related-info">
-                    <span className="related-cat">{rel.category}</span>
-                    <h3 className="related-name">{rel.name}</h3>
-                    <div className="related-price-row">
-                      <span className="r-curr">₹</span>
-                      <span className="r-price">{rel.price}</span>
-                      {rel.regular_price > rel.price && (
-                        <span className="r-orig">₹{rel.regular_price}</span>
-                      )}
+            <div className="tab-content-panel">
+              {activeTab === 'description' && hasDescriptionContent && (
+                <div className="tab-pane-fade">
+                  {(product.description || product.short_description) && (
+                    <>
+                      <h3 className="tab-pane-title">Product Description</h3>
+                      <p className="tab-pane-text" style={{ whiteSpace: 'pre-line' }}>
+                        {product.description || product.short_description}
+                      </p>
+                    </>
+                  )}
+                  {keyFeatures.length > 0 && (
+                    <div style={{ marginTop: (product.description || product.short_description) ? '18px' : '0' }}>
+                      <h3 className="tab-pane-title">Key Features</h3>
+                      <ul className="key-features-list" style={{ margin: '10px 0 0', paddingLeft: '20px', color: '#4E2A17', lineHeight: 1.7 }}>
+                        {keyFeatures.map((feat, idx) => (
+                          <li key={idx}>{feat}</li>
+                        ))}
+                      </ul>
                     </div>
-                    <button
-                      className="related-add-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAddToCart && onAddToCart(rel);
-                      }}
-                    >
-                      Add to Basket
-                    </button>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'ingredients' && ingredients.length > 0 && (
+                <div className="tab-pane-fade">
+                  <h3 className="tab-pane-title">Ingredients</h3>
+                  <div className="ingredients-pill-grid">
+                    {ingredients.map((ing, idx) => (
+                      <div key={idx} className="royal-ingredient-card">
+                        <span className="ing-icon">✦</span>
+                        <span className="ing-name">{ing}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              ))}
+              )}
+
+              {activeTab === 'details' && hasFoodDetails && (
+                <div className="tab-pane-fade">
+                  <h3 className="tab-pane-title">Food &amp; Manufacturer Information</h3>
+                  <div className="details-specs-table">
+                    {product.weight && (
+                      <div className="spec-row">
+                        <span className="spec-key">Net Weight:</span>
+                        <span className="spec-val">{product.weight}</span>
+                      </div>
+                    )}
+                    {product.dietary_type && (
+                      <div className="spec-row">
+                        <span className="spec-key">Dietary Type:</span>
+                        <span className="spec-val">{product.dietary_type}</span>
+                      </div>
+                    )}
+                    {product.shelf_life && (
+                      <div className="spec-row">
+                        <span className="spec-key">Shelf Life:</span>
+                        <span className="spec-val">{product.shelf_life}</span>
+                      </div>
+                    )}
+                    {product.storage_instructions && (
+                      <div className="spec-row">
+                        <span className="spec-key">Storage Instructions:</span>
+                        <span className="spec-val">{product.storage_instructions}</span>
+                      </div>
+                    )}
+                    {product.allergen_info && (
+                      <div className="spec-row">
+                        <span className="spec-key">Allergen Information:</span>
+                        <span className="spec-val">{product.allergen_info}</span>
+                      </div>
+                    )}
+                    {product.nutritional_info && (
+                      <div className="spec-row">
+                        <span className="spec-key">Nutritional Information:</span>
+                        <span className="spec-val" style={{ whiteSpace: 'pre-line' }}>{product.nutritional_info}</span>
+                      </div>
+                    )}
+                    {product.manufacturer && (
+                      <div className="spec-row">
+                        <span className="spec-key">Manufacturer / Packer Name:</span>
+                        <span className="spec-val">{product.manufacturer}</span>
+                      </div>
+                    )}
+                    {product.manufacturer_address && (
+                      <div className="spec-row">
+                        <span className="spec-key">Manufacturer Address:</span>
+                        <span className="spec-val" style={{ whiteSpace: 'pre-line' }}>{product.manufacturer_address}</span>
+                      </div>
+                    )}
+                    {product.country_of_origin && (
+                      <div className="spec-row">
+                        <span className="spec-key">Country of Origin:</span>
+                        <span className="spec-val">{product.country_of_origin}</span>
+                      </div>
+                    )}
+                    {product.fssai_license && (
+                      <div className="spec-row">
+                        <span className="spec-key">FSSAI License Number:</span>
+                        <span className="spec-val">{product.fssai_license}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* RELATED PRODUCTS: "YOU MAY ALSO LIKE" */}
+        {relatedProducts.length > 0 && (
+          <section className="related-products-section" aria-label="You May Also Like">
+            <div className="related-header">
+              <div className="related-title-group">
+                <div className="related-crest">❖</div>
+                <h2 className="related-title">You May Also Like</h2>
+                <p className="related-subtitle">
+                  Authentic Handcrafted Selections{product.category ? ` • ${product.category} & More` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-view-all-products"
+                onClick={() => onNavigateShop && onNavigateShop('all')}
+              >
+                <span>View All Products</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div className="related-carousel-wrapper">
+              {canScrollPrev && (
+                <button
+                  type="button"
+                  className="related-nav-btn prev"
+                  onClick={() => handleScrollRelated('prev')}
+                  aria-label="Scroll related products left"
+                  title="Previous products"
+                >
+                  ‹
+                </button>
+              )}
+
+              <div
+                ref={relatedTrackRef}
+                className="related-track"
+                onScroll={updateRelatedScrollState}
+              >
+                {relatedProducts.map((rel) => (
+                  <ShowcaseProductCard
+                    key={rel.id}
+                    product={rel}
+                    isWishlisted={wishlistItems.some((w) => w.id === rel.id)}
+                    onSelectProduct={onSelectProduct}
+                    onToggleWishlist={onToggleWishlist}
+                    showFullViewDetailsButton={true}
+                    className="related-showcase-card"
+                  />
+                ))}
+              </div>
+
+              {canScrollNext && (
+                <button
+                  type="button"
+                  className="related-nav-btn next"
+                  onClick={() => handleScrollRelated('next')}
+                  aria-label="Scroll related products right"
+                  title="More products"
+                >
+                  ›
+                </button>
+              )}
             </div>
           </section>
         )}
@@ -756,8 +565,8 @@ export default function ProductDetailPage({
               ✕
             </button>
             <img
-              src={activeImage}
-              alt={product.name}
+              src={activeMedia?.url || FALLBACK_PRODUCT_IMAGE}
+              alt={activeMedia?.alt || product.name}
               className="zoomed-image-large"
               onError={(e) => {
                 e.currentTarget.onerror = null;
@@ -765,7 +574,7 @@ export default function ProductDetailPage({
               }}
             />
             <div className="zoom-caption">
-              <strong>{product.name}</strong> • 4K High Resolution View
+              <strong>{product.name}</strong>
             </div>
           </div>
         </div>
@@ -773,4 +582,3 @@ export default function ProductDetailPage({
     </div>
   );
 }
-

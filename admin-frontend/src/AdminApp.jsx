@@ -25,7 +25,7 @@ export default function AdminApp() {
   });
 
   const [isVerifying, setIsVerifying] = useState(Boolean(token));
-  const [activeModule, setActiveModule] = useState('dashboard');
+  const [activeModule, setActiveModule] = useState('products');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [counts, setCounts] = useState({ processingOrders: 0, lowStock: 0 });
 
@@ -67,7 +67,7 @@ export default function AdminApp() {
     setUser(newUser);
     localStorage.setItem('shahi_admin_token', newToken);
     localStorage.setItem('shahi_admin_user', JSON.stringify(newUser));
-    setActiveModule('dashboard');
+    setActiveModule('products');
   };
 
   const handleLogout = async () => {

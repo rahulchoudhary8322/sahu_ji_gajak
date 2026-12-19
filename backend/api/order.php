@@ -23,6 +23,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../config/config.php';
 
+// Direct website checkout & local order placement/tracking are disabled: all purchases are handled by Amazon.in.
+http_response_code(403);
+echo json_encode([
+    'status' => 'error',
+    'code' => 'DIRECT_CHECKOUT_DISABLED',
+    'message' => 'Direct website checkout and order tracking are disabled. Final price, availability and delivery are subject to Amazon.'
+]);
+exit();
+
 // Bootstrap WordPress & WooCommerce
 if (!defined('ABSPATH')) {
     $wpLoad = WP_PATH . '/wp-load.php';

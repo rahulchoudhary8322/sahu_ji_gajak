@@ -166,6 +166,26 @@ function calculateCartTotals($items, $appliedCoupon = null) {
 
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Direct website purchasing & cart mutations are disabled: all purchases are handled by Amazon.in.
+// Existing WooCommerce cart/session code below remains preserved intact.
+if ($method === 'GET') {
+    echo json_encode([
+        'status' => 'success',
+        'disabled' => true,
+        'items' => [],
+        'total_count' => 0,
+        'message' => 'Direct cart is disabled. All purchases are handled by Amazon.'
+    ]);
+    exit();
+}
+http_response_code(403);
+echo json_encode([
+    'status' => 'error',
+    'code' => 'DIRECT_PURCHASING_DISABLED',
+    'message' => 'Direct cart and website purchasing are disabled. Final price, availability and delivery are subject to Amazon.'
+]);
+exit();
+
 // Handle GET: Retrieve active cart
 if ($method === 'GET') {
     $totals = calculateCartTotals($_SESSION['cart'], $_SESSION['coupon'] ?? null);
