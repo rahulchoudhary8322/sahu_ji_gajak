@@ -1,0 +1,624 @@
+{
+    "status": "success",
+    "count": 8,
+    "categories": [
+        {
+            "id": 40,
+            "name": "Burfi Gajak",
+            "slug": "burfi-gajak",
+            "count": 1
+        },
+        {
+            "id": 48,
+            "name": "Crunchy Laddu",
+            "slug": "crunchy-laddu",
+            "count": 1
+        },
+        {
+            "id": 47,
+            "name": "Disko Chikki",
+            "slug": "disko-chikki",
+            "count": 1
+        },
+        {
+            "id": 49,
+            "name": "Khasta Gajak",
+            "slug": "khasta-gajak",
+            "count": 1
+        },
+        {
+            "id": 44,
+            "name": "Kurkuri Gajak",
+            "slug": "kurkuri-gajak",
+            "count": 1
+        },
+        {
+            "id": 45,
+            "name": "Peanut gajak",
+            "slug": "peanut-gajak",
+            "count": 1
+        },
+        {
+            "id": 46,
+            "name": "Pista Gajak",
+            "slug": "pista-gajak",
+            "count": 1
+        },
+        {
+            "id": 43,
+            "name": "roll gajak",
+            "slug": "roll-gajak",
+            "count": 1
+        }
+    ],
+    "data": [
+        {
+            "id": 187,
+            "name": "SAHUJI Burfi Gajak with Almonds and Pistachios | Traditional Indian Festive Sweet | Rich Taste, Soft & Crunchy Texture | Ready to Eat Sweet for Makar Sankranti, Lohri & Diwali | 450g",
+            "slug": "sahuji-burfi-gajak-with-almonds-and-pistachios-traditional-indian-festive-sweet-rich-taste-soft-crunchy-texture-ready-to-eat-sweet-for-makar-sankranti-lohri-diwali-450g",
+            "sku": "burfi gajak 450g",
+            "category": "Burfi Gajak",
+            "categories": [
+                "Burfi Gajak"
+            ],
+            "featured": false,
+            "price": 399,
+            "mrp": 599,
+            "selling_price": 399,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 399,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/burfi-gajak-img-1-1.png",
+            "image_alt": "SAHUJI Burfi Gajak with Almonds and Pistachios | Traditional Indian Festive Sweet | Rich Taste, Soft & Crunchy Texture | Ready to Eat Sweet for Makar Sankranti, Lohri & Diwali | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/burfi-gajak-img-1-1.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.18-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.18-PM-2.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.18-PM.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.19-PM-1.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/burfi-gajak-img-1-1.png",
+                    "alt": "SAHUJI Burfi Gajak with Almonds and Pistachios | Traditional Indian Festive Sweet | Rich Taste, Soft & Crunchy Texture | Ready to Eat Sweet for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.18-PM-1.jpeg",
+                    "alt": "SAHUJI Burfi Gajak with Almonds and Pistachios | Traditional Indian Festive Sweet | Rich Taste, Soft & Crunchy Texture | Ready to Eat Sweet for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.18-PM-2.jpeg",
+                    "alt": "SAHUJI Burfi Gajak with Almonds and Pistachios | Traditional Indian Festive Sweet | Rich Taste, Soft & Crunchy Texture | Ready to Eat Sweet for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.18-PM.jpeg",
+                    "alt": "SAHUJI Burfi Gajak with Almonds and Pistachios | Traditional Indian Festive Sweet | Rich Taste, Soft & Crunchy Texture | Ready to Eat Sweet for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.19-PM-1.jpeg",
+                    "alt": "SAHUJI Burfi Gajak with Almonds and Pistachios | Traditional Indian Festive Sweet | Rich Taste, Soft & Crunchy Texture | Ready to Eat Sweet for Makar Sankranti, Lohri & Diwali | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of traditional Burfi Gajak, making it a delightful Indian sweet for families and sweet lovers.\nALMOND AND PISTACHIO TOPPING: Delicious Burfi Gajak pieces topped with almond and pistachio garnishing, offering an appealing appearance and enjoyable nutty flavour.",
+            "description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of traditional Burfi Gajak, making it a delightful Indian sweet for families and sweet lovers.\nALMOND AND PISTACHIO TOPPING: Delicious Burfi Gajak pieces topped with almond and pistachio garnishing, offering an appealing appearance and enjoyable nutty flavour.\nSOFT AND CRUNCHY TEXTURE: A delightful combination of soft and crunchy textures in every bite, perfect for enjoying after meals or during tea time.\nPERFECT FOR FESTIVE CELEBRATIONS: An ideal traditional sweet for Makar Sankranti, Lohri, Diwali, family gatherings, festive occasions and special celebrations.\nREADY TO EAT &amp; GIFTING OPTION: Ready-to-eat Indian sweet suitable for sharing with family, friends and guests. A thoughtful addition to festive gifting and celebrations.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": null,
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "SAHUJI",
+            "manufacturer_address": "Shubh Industries,Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries7@gmail.com",
+            "country_of_origin": "india",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Almonds-Pistachios-Traditional-Sankranti/dp/B0HQNLZ5PF?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        },
+        {
+            "id": 193,
+            "name": "SAHUJI Roll Gajak 400g | Crunchy Til Gud Gajak Rolls with Sesame & Jaggery | Traditional Indian Mithai for Makar Sankranti, Lohri & Festive Gifting | 450g",
+            "slug": "sahuji-roll-gajak-400g-crunchy-til-gud-gajak-rolls-with-sesame-jaggery-traditional-indian-mithai-for-makar-sankranti-lohri-festive-gifting-450g",
+            "sku": "roll gajak",
+            "category": "roll gajak",
+            "categories": [
+                "roll gajak"
+            ],
+            "featured": false,
+            "price": 299,
+            "mrp": 599,
+            "selling_price": 299,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 299,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/roll-gajak.png",
+            "image_alt": "SAHUJI Roll Gajak 400g | Crunchy Til Gud Gajak Rolls with Sesame & Jaggery | Traditional Indian Mithai for Makar Sankranti, Lohri & Festive Gifting | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/roll-gajak.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.21-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.23-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.23-PM.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.24-PM-1.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/roll-gajak.png",
+                    "alt": "SAHUJI Roll Gajak 400g | Crunchy Til Gud Gajak Rolls with Sesame & Jaggery | Traditional Indian Mithai for Makar Sankranti, Lohri & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.21-PM-1.jpeg",
+                    "alt": "SAHUJI Roll Gajak 400g | Crunchy Til Gud Gajak Rolls with Sesame & Jaggery | Traditional Indian Mithai for Makar Sankranti, Lohri & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.23-PM-1.jpeg",
+                    "alt": "SAHUJI Roll Gajak 400g | Crunchy Til Gud Gajak Rolls with Sesame & Jaggery | Traditional Indian Mithai for Makar Sankranti, Lohri & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.23-PM.jpeg",
+                    "alt": "SAHUJI Roll Gajak 400g | Crunchy Til Gud Gajak Rolls with Sesame & Jaggery | Traditional Indian Mithai for Makar Sankranti, Lohri & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.24-PM-1.jpeg",
+                    "alt": "SAHUJI Roll Gajak 400g | Crunchy Til Gud Gajak Rolls with Sesame & Jaggery | Traditional Indian Mithai for Makar Sankranti, Lohri & Festive Gifting | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "TIL GUD GAJAK ROLLS: SAHUJI Roll Gajak is a classic Indian winter sweet made with sesame seeds (til) and jaggery (gud), shaped into crunchy gajak rolls with a rich, nutty, caramelised flavour.",
+            "description": "TIL GUD GAJAK ROLLS: SAHUJI Roll Gajak is a classic Indian winter sweet made with sesame seeds (til) and jaggery (gud), shaped into crunchy gajak rolls with a rich, nutty, caramelised flavour.\n100% PURE: Made with carefully selected ingredients to deliver an enjoyable traditional sweet experience.\nNO PRESERVATIVES: Made without added preservatives, offering a delicious traditional sweet for enjoying with family and friends.\nPERFECT FOR FESTIVE CELEBRATIONS: A delightful sweet for Makar Sankranti, Lohri, Diwali, family gatherings and special occasions.\nREADY TO EAT &amp; IDEAL FOR GIFTING: Enjoy as an after-meal dessert or tea-time treat. Suitable for sharing with family, friends and guests during festive celebrations.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": "store in cold place",
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "Sahu ji",
+            "manufacturer_address": "Shubh Industries, Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries7@gmail.com",
+            "country_of_origin": "india",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Crunchy-Jaggery-Traditional-Sankranti/dp/B0HQN73WHJ?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        },
+        {
+            "id": 200,
+            "name": "SAHUJI Kurkuri Gajak (Til Chikki) | Traditional Sesame Seed Sweet | Crispy & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri & Diwali | 450g",
+            "slug": "sahuji-kurkuri-gajak-til-chikki-traditional-sesame-seed-sweet-crispy-crunchy-texture-ready-to-eat-indian-mithai-for-makar-sankranti-lohri-diwali-450g",
+            "sku": "kurkuri gajak 450gm",
+            "category": "Kurkuri Gajak",
+            "categories": [
+                "Kurkuri Gajak"
+            ],
+            "featured": false,
+            "price": 349,
+            "mrp": 599,
+            "selling_price": 349,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 349,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/kurkuri-gajak.png",
+            "image_alt": "SAHUJI Kurkuri Gajak (Til Chikki) | Traditional Sesame Seed Sweet | Crispy & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri & Diwali | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/kurkuri-gajak.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.19-PM-2.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.20-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.20-PM-2.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.20-PM.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/kurkuri-gajak.png",
+                    "alt": "SAHUJI Kurkuri Gajak (Til Chikki) | Traditional Sesame Seed Sweet | Crispy & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.19-PM-2.jpeg",
+                    "alt": "SAHUJI Kurkuri Gajak (Til Chikki) | Traditional Sesame Seed Sweet | Crispy & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.20-PM-1.jpeg",
+                    "alt": "SAHUJI Kurkuri Gajak (Til Chikki) | Traditional Sesame Seed Sweet | Crispy & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.20-PM-2.jpeg",
+                    "alt": "SAHUJI Kurkuri Gajak (Til Chikki) | Traditional Sesame Seed Sweet | Crispy & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.20-PM.jpeg",
+                    "alt": "SAHUJI Kurkuri Gajak (Til Chikki) | Traditional Sesame Seed Sweet | Crispy & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Kurkuri Gajak, a traditional Indian sesame sweet loved for its delicious flavour and satisfying crunch.",
+            "description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Kurkuri Gajak, a traditional Indian sesame sweet loved for its delicious flavour and satisfying crunch.\n100% NATURAL: Made with natural ingredients to offer a delightful traditional sweet experience. Enjoy the authentic taste of traditional til chikki.\nNO PRESERVATIVES: Made without added preservatives, making it a delicious option for enjoying traditional Indian sweets with family and friends.\nPERFECT FOR FESTIVE CELEBRATIONS: A delightful festive sweet for Makar Sankranti, Lohri, Diwali, family gatherings and special occasions.\nREADY TO EAT &amp; IDEAL FOR GIFTING: Enjoy as an after-meal dessert or tea-time treat. Suitable for sharing with family, friends and guests, and for festive gifting.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": "store in cool place",
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "Sahuji",
+            "manufacturer_address": "Shubh Industries, Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries7@gmail.com",
+            "country_of_origin": "india",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Kurkuri-Traditional-Crunchy-Sankranti/dp/B0HQND2YFL?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        },
+        {
+            "id": 206,
+            "name": "SAHUJI Peanut Tikiya | Traditional Peanut Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g",
+            "slug": "sahuji-peanut-tikiya-traditional-peanut-sweet-with-rich-taste-crunchy-texture-ready-to-eat-indian-mithai-for-makar-sankranti-lohri-diwali-festive-gifting-450g",
+            "sku": "Peanut Gajak 450g",
+            "category": "Peanut gajak",
+            "categories": [
+                "Peanut gajak"
+            ],
+            "featured": false,
+            "price": 399,
+            "mrp": 599,
+            "selling_price": 399,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 399,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/peanut-gajak.png",
+            "image_alt": "SAHUJI Peanut Tikiya | Traditional Peanut Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/peanut-gajak.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.24-PM.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.25-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.25-PM.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.27-PM-1.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/peanut-gajak.png",
+                    "alt": "SAHUJI Peanut Tikiya | Traditional Peanut Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.24-PM.jpeg",
+                    "alt": "SAHUJI Peanut Tikiya | Traditional Peanut Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.25-PM-1.jpeg",
+                    "alt": "SAHUJI Peanut Tikiya | Traditional Peanut Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.25-PM.jpeg",
+                    "alt": "SAHUJI Peanut Tikiya | Traditional Peanut Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.27-PM-1.jpeg",
+                    "alt": "SAHUJI Peanut Tikiya | Traditional Peanut Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Peanut Tikiya, a traditional Indian sweet featuring the delicious flavour of peanuts and a satisfying crunchy texture.",
+            "description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Peanut Tikiya, a traditional Indian sweet featuring the delicious flavour of peanuts and a satisfying crunchy texture.\n100% PURE: Made with carefully selected ingredients to deliver an authentic traditional peanut sweet experience with delicious nutty flavour.\nNO PRESERVATIVES: Made without added preservatives, offering a delightful traditional sweet for enjoying with family and friends.\nPERFECT FOR FESTIVE CELEBRATIONS: A delicious traditional sweet for Makar Sankranti, Lohri, Diwali, family gatherings and special occasions.\nREADY TO EAT &amp; IDEAL FOR GIFTING: Enjoy as an after-meal dessert or tea-time snack. Perfect for sharing with family, friends and guests during festive celebrations.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": "store in cool place",
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "Sahuji",
+            "manufacturer_address": "Shubh Industries, Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries78@gmail.com",
+            "country_of_origin": "india",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Traditional-Crunchy-Texture-Sankranti/dp/B0HQNH5KQY?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        },
+        {
+            "id": 212,
+            "name": "SAHUJI Pista Gajak with Pistachio Topping | Traditional Indian Sweet | Rich Taste & Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g",
+            "slug": "sahuji-pista-gajak-with-pistachio-topping-traditional-indian-sweet-rich-taste-crunchy-texture-ready-to-eat-festive-mithai-for-makar-sankranti-lohri-diwali-450g",
+            "sku": "Pista Gajak 450g",
+            "category": "Pista Gajak",
+            "categories": [
+                "Pista Gajak"
+            ],
+            "featured": false,
+            "price": 399,
+            "mrp": 599,
+            "selling_price": 399,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 399,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/pista-gajak.png",
+            "image_alt": "SAHUJI Pista Gajak with Pistachio Topping | Traditional Indian Sweet | Rich Taste & Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/pista-gajak.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.27-PM-2.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.28-PM.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.29-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.30-PM-1.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/pista-gajak.png",
+                    "alt": "SAHUJI Pista Gajak with Pistachio Topping | Traditional Indian Sweet | Rich Taste & Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.27-PM-2.jpeg",
+                    "alt": "SAHUJI Pista Gajak with Pistachio Topping | Traditional Indian Sweet | Rich Taste & Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.28-PM.jpeg",
+                    "alt": "SAHUJI Pista Gajak with Pistachio Topping | Traditional Indian Sweet | Rich Taste & Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.29-PM-1.jpeg",
+                    "alt": "SAHUJI Pista Gajak with Pistachio Topping | Traditional Indian Sweet | Rich Taste & Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.30-PM-1.jpeg",
+                    "alt": "SAHUJI Pista Gajak with Pistachio Topping | Traditional Indian Sweet | Rich Taste & Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Pista Gajak, a traditional Indian sweet with a delightful flavour and satisfying crunchy texture.",
+            "description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Pista Gajak, a traditional Indian sweet with a delightful flavour and satisfying crunchy texture.\n100% PURE: Made with carefully selected ingredients and pistachio topping to offer an enjoyable traditional sweet experience.\nNO PRESERVATIVES: Made without added preservatives, offering a delicious traditional sweet for enjoying with family and friends.\nPERFECT FOR FESTIVE CELEBRATIONS: A delightful festive sweet for Makar Sankranti, Lohri, Diwali, family gatherings and special occasions.\nREADY TO EAT &amp; IDEAL FOR GIFTING: Enjoy as an after-meal dessert or tea-time treat. Suitable for sharing with family, friends and guests during festive celebrations.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": "store in cool palce",
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "Sahuji",
+            "manufacturer_address": "Shubh Industries, Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries7@gmail.com",
+            "country_of_origin": "India",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Pistachio-Topping-Traditional-Sankranti/dp/B0HQNQ6FKC?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        },
+        {
+            "id": 218,
+            "name": "SAHUJI Disko Chikki | Traditional Nut Chikki Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g",
+            "slug": "sahuji-disko-chikki-traditional-nut-chikki-sweet-with-rich-taste-crunchy-texture-ready-to-eat-indian-mithai-for-makar-sankranti-lohri-diwali-festive-gifting-450g",
+            "sku": "Disko Chikki",
+            "category": "Disko Chikki",
+            "categories": [
+                "Disko Chikki"
+            ],
+            "featured": false,
+            "price": 299,
+            "mrp": 599,
+            "selling_price": 299,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 299,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/disko-chikki.png",
+            "image_alt": "SAHUJI Disko Chikki | Traditional Nut Chikki Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/disko-chikki.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.35-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.36-PM.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.37-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.37-PM-2.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/disko-chikki.png",
+                    "alt": "SAHUJI Disko Chikki | Traditional Nut Chikki Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.35-PM-1.jpeg",
+                    "alt": "SAHUJI Disko Chikki | Traditional Nut Chikki Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.36-PM.jpeg",
+                    "alt": "SAHUJI Disko Chikki | Traditional Nut Chikki Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.37-PM-1.jpeg",
+                    "alt": "SAHUJI Disko Chikki | Traditional Nut Chikki Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.37-PM-2.jpeg",
+                    "alt": "SAHUJI Disko Chikki | Traditional Nut Chikki Sweet with Rich Taste & Crunchy Texture | Ready to Eat Indian Mithai for Makar Sankranti, Lohri, Diwali & Festive Gifting | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Disko Chikki, a traditional Indian sweet with a delightful crunchy texture, perfect for sweet lovers and family celebrations.\n100% NATURAL: Made with natural ingredients to deliver a delightful traditional sweet experience. Enjoy the authentic taste of traditional Indian chikki.",
+            "description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Disko Chikki, a traditional Indian sweet with a delightful crunchy texture, perfect for sweet lovers and family celebrations.\n100% NATURAL: Made with natural ingredients to deliver a delightful traditional sweet experience. Enjoy the authentic taste of traditional Indian chikki.\nPERFECT FOR FESTIVE CELEBRATIONS: A delicious festive sweet for Makar Sankranti, Lohri, Diwali, family gatherings and special occasions. Add traditional Indian mithai to your celebrations.\nIDEAL FOR GIFTING &amp; SHARING: A delightful ready-to-eat sweet suitable for festive gifting, family celebrations and sharing with friends, relatives and guests.\nNO PRESERVATIVES: Made without added preservatives, offering a delicious traditional sweet for enjoying with family and friends.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": "store in cool place",
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "Sahuji",
+            "manufacturer_address": "Shubh Industries, Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries7@gmail.com",
+            "country_of_origin": "India",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Traditional-Crunchy-Texture-Sankranti/dp/B0HQMXFPF9?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        },
+        {
+            "id": 224,
+            "name": "SAHUJI Crunchy Laddu with Coconut Coating | Traditional Indian Sweet | Rich Taste, Soft & Crunchy Texture | Festive Treat for Makar Sankranti, Lohri & Diwali | 450g",
+            "slug": "sahuji-crunchy-laddu-with-coconut-coating-traditional-indian-sweet-rich-taste-soft-crunchy-texture-festive-treat-for-makar-sankranti-lohri-diwali-450g",
+            "sku": "Crunchy Laddu",
+            "category": "Crunchy Laddu",
+            "categories": [
+                "Crunchy Laddu"
+            ],
+            "featured": false,
+            "price": 349,
+            "mrp": 599,
+            "selling_price": 349,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 349,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/crunchy-ladu.png",
+            "image_alt": "SAHUJI Crunchy Laddu with Coconut Coating | Traditional Indian Sweet | Rich Taste, Soft & Crunchy Texture | Festive Treat for Makar Sankranti, Lohri & Diwali | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/crunchy-ladu.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.38-PM-2.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.39-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.39-PM-2.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.40-PM-1.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/crunchy-ladu.png",
+                    "alt": "SAHUJI Crunchy Laddu with Coconut Coating | Traditional Indian Sweet | Rich Taste, Soft & Crunchy Texture | Festive Treat for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.38-PM-2.jpeg",
+                    "alt": "SAHUJI Crunchy Laddu with Coconut Coating | Traditional Indian Sweet | Rich Taste, Soft & Crunchy Texture | Festive Treat for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.39-PM-1.jpeg",
+                    "alt": "SAHUJI Crunchy Laddu with Coconut Coating | Traditional Indian Sweet | Rich Taste, Soft & Crunchy Texture | Festive Treat for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.39-PM-2.jpeg",
+                    "alt": "SAHUJI Crunchy Laddu with Coconut Coating | Traditional Indian Sweet | Rich Taste, Soft & Crunchy Texture | Festive Treat for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.40-PM-1.jpeg",
+                    "alt": "SAHUJI Crunchy Laddu with Coconut Coating | Traditional Indian Sweet | Rich Taste, Soft & Crunchy Texture | Festive Treat for Makar Sankranti, Lohri & Diwali | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "READY TO EAT &amp; SHARE: Ready-to-eat traditional Indian mithai suitable for sharing with family, friends and guests. Also a thoughtful option for festive gifting.",
+            "description": "READY TO EAT &amp; SHARE: Ready-to-eat traditional Indian mithai suitable for sharing with family, friends and guests. Also a thoughtful option for festive gifting.\nPERFECT FOR FESTIVALS: A delightful festive sweet for Makar Sankranti, Lohri, Diwali, family gatherings, celebrations and special occasions.\nNO PRESERVATIVES: Prepared without added preservatives, making it a delightful choice for enjoying traditional sweets with family and friends.\n100% NATURAL: Made with natural ingredients to offer a delightful traditional sweet experience.\nAUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of Sahu Ji Crunchy Ladoo, a traditional Indian sweet perfect for sweet lovers and family celebrations.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": "store in cool and dry place",
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "Sahuji",
+            "manufacturer_address": "Shubh Industries, Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries7@gmail.com",
+            "country_of_origin": "India",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Crunchy-Coconut-Traditional-Sankranti/dp/B0HQN776ZM?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        },
+        {
+            "id": 230,
+            "name": "SAHUJI Khasta Gajak | Traditional Indian Gajak Sweet with Rich Taste & Crispy Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g",
+            "slug": "sahuji-khasta-gajak-traditional-indian-gajak-sweet-with-rich-taste-crispy-crunchy-texture-ready-to-eat-festive-mithai-for-makar-sankranti-lohri-diwali-450g",
+            "sku": "Khasta Gajak",
+            "category": "Khasta Gajak",
+            "categories": [
+                "Khasta Gajak"
+            ],
+            "featured": false,
+            "price": 349,
+            "mrp": 599,
+            "selling_price": 349,
+            "regular_price": 599,
+            "original_price": 599,
+            "sale_price": 349,
+            "weight": "450g",
+            "net_weight_value": "450",
+            "net_weight_unit": "g",
+            "image": "/assets/uploads/2026/12/khasta-gajak.png",
+            "image_alt": "SAHUJI Khasta Gajak | Traditional Indian Gajak Sweet with Rich Taste & Crispy Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g",
+            "gallery": [
+                "/assets/uploads/2026/12/khasta-gajak.png",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.32-PM-1.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.32-PM-2.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.32-PM.jpeg",
+                "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.33-PM-2.jpeg"
+            ],
+            "gallery_items": [
+                {
+                    "url": "/assets/uploads/2026/12/khasta-gajak.png",
+                    "alt": "SAHUJI Khasta Gajak | Traditional Indian Gajak Sweet with Rich Taste & Crispy Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.32-PM-1.jpeg",
+                    "alt": "SAHUJI Khasta Gajak | Traditional Indian Gajak Sweet with Rich Taste & Crispy Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.32-PM-2.jpeg",
+                    "alt": "SAHUJI Khasta Gajak | Traditional Indian Gajak Sweet with Rich Taste & Crispy Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.32-PM.jpeg",
+                    "alt": "SAHUJI Khasta Gajak | Traditional Indian Gajak Sweet with Rich Taste & Crispy Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                },
+                {
+                    "url": "/assets/uploads/2026/12/WhatsApp-Image-2026-12-08-at-1.04.33-PM-2.jpeg",
+                    "alt": "SAHUJI Khasta Gajak | Traditional Indian Gajak Sweet with Rich Taste & Crispy Crunchy Texture | Ready to Eat Festive Mithai for Makar Sankranti, Lohri & Diwali | 450g"
+                }
+            ],
+            "video_url": null,
+            "short_description": "100% NATURAL: Made with natural ingredients to offer a delightful traditional sweet experience. Enjoy the authentic taste of traditional Indian Gajak.",
+            "description": "AUTHENTIC TRADITIONAL TASTE: Enjoy the rich and authentic taste of SAHUJI Khasta Gajak, a traditional Indian sweet with a delicious flavour and satisfying crunchy texture.\n100% NATURAL: Made with natural ingredients to offer a delightful traditional sweet experience. Enjoy the authentic taste of traditional Indian Gajak.\nNO PRESERVATIVES: Made without added preservatives, making it a delicious option for enjoying traditional Indian sweets with family and friends.\nPERFECT FOR FESTIVE CELEBRATIONS: A delightful festive sweet for Makar Sankranti, Lohri, Diwali, family gatherings and special occasions. Add traditional Indian mithai to your celebrations.\nREADY TO EAT &amp; IDEAL FOR GIFTING: Convenient ready-to-eat sweet suitable for after-meal desserts, tea-time treats, festive gifting and sharing with family, friends and guests.",
+            "ingredients": [],
+            "key_features": [],
+            "shelf_life": null,
+            "storage_instructions": "store in cool and dry place",
+            "dietary_type": "Vegetarian",
+            "allergen_info": null,
+            "nutritional_info": null,
+            "manufacturer": "Sahuji",
+            "manufacturer_address": "Shubh Industries, Bagru, Jaipur, Rajasthan, India, 9783935353, shubhindustries7@gmail.com",
+            "country_of_origin": "India",
+            "fssai_license": null,
+            "seo_title": null,
+            "meta_description": null,
+            "search_keywords": null,
+            "amazon_url": "https://www.amazon.in/SAHUJI-Traditional-Crunchy-Texture-Sankranti/dp/B0HQNT1KQY?ref_=ast_sto_dp",
+            "amazon_available": true,
+            "is_bestseller": false
+        }
+    ]
+}

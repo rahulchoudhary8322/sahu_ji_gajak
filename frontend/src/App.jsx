@@ -12,7 +12,7 @@ import PolicyModal from './components/PolicyModal';
 import ShopAllPage from './components/ShopAllPage';
 import ProductDetailPage from './components/ProductDetailPage';
 import WishlistPage from './components/WishlistPage';
-import { getApiUrl } from './utils/apiConfig';
+import { getApiUrl, getCatalogUrl, hasConfiguredLiveBackend } from './utils/apiConfig';
 import './styles/Navbar.css';
 import './styles/RoyalCollection.css';
 import './styles/VideoSection.css';
@@ -169,11 +169,11 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleLocationChange);
   }, [currentRoute, handleNavigateSection]);
 
-  // Fetch products & categories dynamically from backend API (works on localhost & LAN mobile devices)
+  // Fetch products & categories dynamically from backend API (or static demo snapshot when no public backend is configured)
   useEffect(() => {
     let active = true;
     setIsCatalogLoading(true);
-    fetch(getApiUrl('/api/products'))
+    fetch(getCatalogUrl())
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -221,19 +221,23 @@ export default function App() {
       const exists = prev.some((item) => item.id === product.id);
       if (exists) {
         showToast(`Removed "${product.name}" from your Wishlist`);
-        fetch(getApiUrl('/api/wishlist'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'remove', id: product.id })
-        }).catch(() => {});
+        if (hasConfiguredLiveBackend()) {
+          fetch(getApiUrl('/api/wishlist'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'remove', id: product.id })
+          }).catch(() => {});
+        }
         return prev.filter((item) => item.id !== product.id);
       } else {
         showToast(`💖 Added "${product.name}" to your Wishlist!`);
-        fetch(getApiUrl('/api/wishlist'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'add', product })
-        }).catch(() => {});
+        if (hasConfiguredLiveBackend()) {
+          fetch(getApiUrl('/api/wishlist'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'add', product })
+          }).catch(() => {});
+        }
         return [...prev, product];
       }
     });
@@ -241,20 +245,24 @@ export default function App() {
 
   const handleRemoveFromWishlist = useCallback((productId) => {
     setWishlistItems((prev) => prev.filter((item) => item.id !== productId));
-    fetch(getApiUrl('/api/wishlist'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'remove', id: productId })
-    }).catch(() => {});
+    if (hasConfiguredLiveBackend()) {
+      fetch(getApiUrl('/api/wishlist'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'remove', id: productId })
+      }).catch(() => {});
+    }
   }, []);
 
   const handleClearWishlist = useCallback(() => {
     setWishlistItems([]);
-    fetch(getApiUrl('/api/wishlist'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'clear' })
-    }).catch(() => {});
+    if (hasConfiguredLiveBackend()) {
+      fetch(getApiUrl('/api/wishlist'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'clear' })
+      }).catch(() => {});
+    }
     showToast('Your royal wishlist has been cleared');
   }, [showToast]);
 
