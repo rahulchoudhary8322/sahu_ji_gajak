@@ -234,12 +234,15 @@ button {
   font-size: 11px;
   color: #6B4E1B;
   line-height: 1.3;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .amazon-meta-stack.is-detail .amazon-handled-note {
   font-size: 13px;
   color: #5C3A16;
   font-weight: 600;
+  white-space: normal;
 }
 
 .amazon-disclaimer-note {

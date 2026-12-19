@@ -33,6 +33,12 @@ export function getCatalogUrl() {
     : '/data/products-catalog.json';
 }
 
+export function getWebsiteSettingsUrl() {
+  return hasConfiguredLiveBackend()
+    ? getApiUrl('/api/website')
+    : '/data/website-settings.json';
+}
+
 export function getApiUrl(endpoint = '') {
   const cleanPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
 

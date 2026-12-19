@@ -12,7 +12,8 @@ import PolicyModal from './components/PolicyModal';
 import ShopAllPage from './components/ShopAllPage';
 import ProductDetailPage from './components/ProductDetailPage';
 import WishlistPage from './components/WishlistPage';
-import { getApiUrl, getCatalogUrl, hasConfiguredLiveBackend } from './utils/apiConfig';
+import PromotionalBanners from './components/PromotionalBanners';
+import { getApiUrl, getCatalogUrl, getWebsiteSettingsUrl, hasConfiguredLiveBackend } from './utils/apiConfig';
 import './styles/Navbar.css';
 import './styles/RoyalCollection.css';
 import './styles/VideoSection.css';
@@ -24,6 +25,34 @@ import './styles/WishlistPage.css';
 
 // Live catalog is fetched dynamically from the backend WooCommerce API (no dummy/hardcoded products)
 const DEFAULT_PRODUCTS = [];
+
+const DEFAULT_WEBSITE_SETTINGS = {
+  contact: {
+    business_name: 'Sahu Ji Gajak',
+    email: 'sahujigajakbhandar123@gmail.com',
+    mobile: '+91 9783935353',
+    whatsapp: '+91 9783935353',
+    address: 'Jaipur, Rajasthan - 302001',
+    google_maps_url: '',
+    opening_hours: '',
+  },
+  social: {
+    instagram: { enabled: false, url: '' },
+    facebook: { enabled: false, url: '' },
+    youtube: { enabled: false, url: '' },
+    whatsapp: { enabled: true, url: 'https://wa.me/919783935353' },
+    amazon_store: { enabled: false, url: '' },
+  },
+  footer: {
+    logo_url: '/assets/royal-logo-badge.png',
+    brand_description: 'A royal treat, crafted with love and tradition.',
+    copyright_text: '© 2026 Sahu Ji Gajak. All Rights Reserved.',
+    quick_links: [],
+    policy_links: [],
+  },
+  banners: [],
+  hero_animation: null,
+};
 
 export default function App() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -51,6 +80,7 @@ export default function App() {
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
   const [categories, setCategories] = useState([]);
   const [isCatalogLoading, setIsCatalogLoading] = useState(true);
+  const [websiteSettings, setWebsiteSettings] = useState(DEFAULT_WEBSITE_SETTINGS);
 
   // Wishlist state
   const [wishlistItems, setWishlistItems] = useState(() => {
@@ -198,6 +228,30 @@ export default function App() {
     };
   }, []);
 
+  // Fetch Website Management settings (Contact, Social, Footer, Banners, Hero assets)
+  useEffect(() => {
+    let active = true;
+    fetch(getWebsiteSettingsUrl())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (!active || data?.status !== 'success') return;
+        setWebsiteSettings((prev) => ({
+          contact: data.contact || prev.contact,
+          social: data.social || prev.social,
+          footer: data.footer || prev.footer,
+          banners: Array.isArray(data.banners) ? data.banners : prev.banners,
+          hero_animation: data.hero_animation || prev.hero_animation,
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Show royal notification toast
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
@@ -328,6 +382,7 @@ export default function App() {
           onNavigateWishlist={handleNavigateWishlist}
           onNavigateSection={handleNavigateSection}
           onSelectCategory={(slug) => handleNavigateShop(slug)}
+          contact={websiteSettings.contact}
         />
       )}
 
@@ -341,7 +396,19 @@ export default function App() {
           <>
             {/* 2. HERO DARBAR ANIMATION */}
             {(!viewMode || viewMode === 'hero') && (
-              <ScrollAnimation />
+              <ScrollAnimation heroConfig={websiteSettings.hero_animation} />
+            )}
+
+            {/* OPTIONAL HOMEPAGE / PROMOTIONAL / FESTIVAL BANNERS */}
+            {(!viewMode || viewMode === 'all') && (
+              <PromotionalBanners
+                banners={websiteSettings.banners}
+                onNavigateUrl={(url) => {
+                  if (url === '#shop-all') handleNavigateShop('all');
+                  else if (url.startsWith('#')) handleNavigateSection(url.slice(1));
+                  else window.open(url, '_blank', 'noopener,noreferrer');
+                }}
+              />
             )}
 
             {/* 3. OUR ROYAL COLLECTION: 8 PRODUCTS (4 + 4 DESKTOP) */}
@@ -352,6 +419,9 @@ export default function App() {
                 onToggleWishlist={handleToggleWishlist}
                 wishlistItems={wishlistItems}
                 onSelectProduct={handleOpenProduct}
+                collectionBanner={(websiteSettings.banners || []).find(
+                  (b) => b.enabled && (b.banner_type === 'collection' || b.id === 'collection-bg')
+                )}
               />
             )}
 
@@ -362,7 +432,12 @@ export default function App() {
 
             {/* 5. A LEGACY OF TRADITION: HERITAGE SECTION */}
             {(!viewMode || viewMode === 'heritage' || viewMode === 'all') && (
-              <HeritageSection onOpenAbout={() => setActivePolicy('about')} />
+              <HeritageSection
+                onOpenAbout={() => setActivePolicy('about')}
+                heritageBanner={(websiteSettings.banners || []).find(
+                  (b) => b.enabled && b.id === 'heritage-banner'
+                )}
+              />
             )}
           </>
         )}
@@ -379,6 +454,9 @@ export default function App() {
             onSelectProduct={handleOpenProduct}
             onToggleWishlist={handleToggleWishlist}
             wishlistItems={wishlistItems}
+            shopBanner={(websiteSettings.banners || []).find(
+              (b) => b.enabled && (b.id === 'shop-all-banner' || b.banner_type === 'inner_page')
+            )}
           />
         )}
 
@@ -415,7 +493,17 @@ export default function App() {
 
       {/* 6. ROYAL FOOTER */}
       {(!viewMode || viewMode === 'footer' || viewMode === 'all') && (
-        <Footer onOpenPolicy={(type) => setActivePolicy(type)} />
+        <Footer
+          onOpenPolicy={(type) => setActivePolicy(type)}
+          onNavigateLink={(target) => {
+            if (target === '#shop-all' || target === '#shop') handleNavigateShop('all');
+            else if (target === '#home') handleNavigateHome();
+            else if (target.startsWith('#')) handleNavigateSection(target.slice(1));
+          }}
+          contact={websiteSettings.contact}
+          social={websiteSettings.social}
+          footer={websiteSettings.footer}
+        />
       )}
 
       {/* DRAWERS & MODALS (Cart & direct checkout disabled; Amazon handles purchases) */}
@@ -445,6 +533,7 @@ export default function App() {
       <PolicyModal
         type={activePolicy}
         onClose={() => setActivePolicy(null)}
+        contact={websiteSettings.contact}
       />
 
       {/* Royal Toast Notification */}

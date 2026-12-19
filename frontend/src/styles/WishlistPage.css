@@ -6,7 +6,10 @@
 .wishlist-page-wrapper {
   background: #fdfbf7;
   min-height: 100vh;
-  padding-top: 115px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  padding-top: 126px;
   padding-bottom: 80px;
   font-family: 'Cinzel', 'Outfit', 'Georgia', serif;
   color: #2a1608;
@@ -710,9 +713,15 @@
   }
 }
 
+@media (max-width: 980px) {
+  .wishlist-page-wrapper {
+    padding-top: 106px;
+  }
+}
+
 @media (max-width: 768px) {
   .wishlist-page-wrapper {
-    padding-top: 80px;
+    padding-top: 88px;
   }
   .wishlist-header {
     flex-direction: column;
@@ -748,7 +757,7 @@
 
 @media (max-width: 480px) {
   .wishlist-page-wrapper {
-    padding-top: 95px;
+    padding-top: 78px;
   }
   .wishlist-container {
     padding: 16px 12px 0;

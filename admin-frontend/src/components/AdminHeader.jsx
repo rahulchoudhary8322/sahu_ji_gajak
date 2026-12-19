@@ -9,6 +9,7 @@ export default function AdminHeader({
   const moduleTitles = {
     products: 'Product Catalog & Amazon Redirects',
     categories: 'Product Categories',
+    website: 'Website Management (Contact, Social, Footer & Banners)',
   };
 
   return (

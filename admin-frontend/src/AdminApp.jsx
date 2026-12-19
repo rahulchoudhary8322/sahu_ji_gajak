@@ -12,6 +12,7 @@ import PaymentsView from './components/PaymentsView';
 import ShippingView from './components/ShippingView';
 import ReportsView from './components/ReportsView';
 import SettingsView from './components/SettingsView';
+import WebsiteManagementView from './components/WebsiteManagementView';
 
 export default function AdminApp() {
   const [token, setToken] = useState(() => localStorage.getItem('shahi_admin_token') || '');
@@ -153,6 +154,10 @@ export default function AdminApp() {
               token={token}
               onNavigateProducts={() => setActiveModule('products')}
             />
+          )}
+
+          {activeModule === 'website' && (
+            <WebsiteManagementView token={token} />
           )}
 
           {activeModule === 'customers' && (

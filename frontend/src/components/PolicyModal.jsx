@@ -5,8 +5,43 @@ import '../styles/PolicyModal.css';
  * Royal Information & Policy Modal
  * Supports FAQs, Shipping Info, Returns & Refunds, and Heritage Story.
  */
-export default function PolicyModal({ type, onClose }) {
+export default function PolicyModal({ type, onClose, contact = {} }) {
   if (!type) return null;
+
+  const businessName = contact.business_name || 'Sahu Ji Gajak';
+  const email = contact.email || 'sahujigajakbhandar123@gmail.com';
+  const mobile = contact.mobile || '+91 9783935353';
+  const whatsapp = contact.whatsapp || mobile;
+  const address = contact.address || 'Jaipur, Rajasthan - 302001';
+  const openingHours = contact.opening_hours || '';
+  const mapsUrl = contact.google_maps_url || '';
+
+  const contactItems = [
+    {
+      q: 'Customer Care Mobile',
+      a: openingHours ? `${mobile} (${openingHours})` : mobile,
+      href: `tel:${mobile.replace(/[^+\d]/g, '')}`
+    },
+    whatsapp
+      ? {
+          q: 'WhatsApp Support',
+          a: whatsapp,
+          href: `https://wa.me/${whatsapp.replace(/\D/g, '')}`
+        }
+      : null,
+    {
+      q: 'Official Email Support',
+      a: email,
+      href: `mailto:${email}`
+    },
+    address
+      ? {
+          q: `${businessName} Address`,
+          a: mapsUrl ? `${address} (Open in Google Maps ↗)` : address,
+          href: mapsUrl || undefined
+        }
+      : null
+  ].filter(Boolean);
 
   const contentMap = {
     faqs: {
@@ -74,22 +109,9 @@ export default function PolicyModal({ type, onClose }) {
       ]
     },
     contact: {
-      title: 'Contact Royal Helpline',
-      subtitle: 'We are here to assist your royal experience',
-      items: [
-        {
-          q: 'Customer Care Helpline',
-          a: 'Call or WhatsApp: +91 98765 43210 (Available 9:00 AM - 9:00 PM IST, Monday to Sunday)'
-        },
-        {
-          q: 'Official Email Support',
-          a: 'Email: info@shahigajak.com • Responses guaranteed within 2 business hours.'
-        },
-        {
-          q: 'Heritage Flagship Store',
-          a: 'Johari Bazaar / MI Road Heritage Corridor, Jaipur, Rajasthan - 302001, India.'
-        }
-      ]
+      title: `Contact ${businessName}`,
+      subtitle: 'Direct store contact details',
+      items: contactItems
     },
     checkout: {
       title: 'Checkout & Payments via Amazon',
@@ -124,14 +146,27 @@ export default function PolicyModal({ type, onClose }) {
                 <span className="q-sparkle">✦</span>
                 {item.q}
               </h4>
-              <p className="policy-a">{item.a}</p>
+              {item.href ? (
+                <p className="policy-a">
+                  <a
+                    href={item.href}
+                    target={item.href.startsWith('http') ? '_blank' : undefined}
+                    rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    style={{ textDecoration: 'underline', color: 'inherit' }}
+                  >
+                    {item.a}
+                  </a>
+                </p>
+              ) : (
+                <p className="policy-a">{item.a}</p>
+              )}
             </div>
           ))}
         </div>
 
         <div className="policy-modal-footer">
           <p className="policy-footer-note">
-            Need urgent assistance? Call our Royal Helpline at <strong>+91 98765 43210</strong>
+            Need urgent assistance? Call <strong>{mobile}</strong> or email <strong>{email}</strong>
           </p>
           <button className="policy-close-action-btn" onClick={onClose}>
             Close

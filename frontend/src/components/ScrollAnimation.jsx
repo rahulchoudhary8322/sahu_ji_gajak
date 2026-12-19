@@ -12,7 +12,7 @@ const checkIsMobile = () => {
   return window.innerWidth < 768 || (window.innerHeight < 500 && window.innerWidth < 950);
 };
 
-export default function ScrollAnimation() {
+export default function ScrollAnimation({ heroConfig = null }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const scrollPromptRef = useRef(null);
@@ -39,14 +39,21 @@ export default function ScrollAnimation() {
   const [loadProgress, setLoadProgress] = useState(0);
   const [allLoaded, setAllLoaded] = useState(false);
 
-  // Helper to format frame filename
+  // Helper to format frame filename, supporting optional admin frame overrides cleanly
   const getFrameSrc = useCallback((index, forMobile) => {
+    const customMap = forMobile
+      ? heroConfig?.mobile?.custom_frames
+      : heroConfig?.desktop?.custom_frames;
+    const customSrc = customMap?.[String(index + 1)];
+    if (customSrc) {
+      return customSrc;
+    }
     const frameNum = String(index + 1).padStart(3, '0');
     if (forMobile) {
       return `/mobile-frames/frames/ezgif-frame-${frameNum}.jpg`;
     }
     return `/hero-frames/ezgif-frame-${frameNum}.jpg`;
-  }, []);
+  }, [heroConfig]);
 
   // Render a specific frame on the canvas
   const renderFrame = useCallback((frameIndex) => {
@@ -474,6 +481,14 @@ export default function ScrollAnimation() {
     return () => window.removeEventListener('resize', handleResize);
   }, [renderFrame]);
 
+  if (heroConfig?.enabled === false) {
+    return null;
+  }
+
+  const promptLabel = (isMobile
+    ? heroConfig?.mobile?.scroll_prompt_text
+    : heroConfig?.desktop?.scroll_prompt_text) || 'Scroll Down to Enter the Royal Darbar';
+
   return (
     <section className="hero-scroll-container" ref={containerRef} id="home">
       <div className="canvas-sticky-viewport">
@@ -508,7 +523,7 @@ export default function ScrollAnimation() {
         <div className="scroll-prompt-wrapper" ref={scrollPromptRef}>
           <div className="scroll-prompt-pill">
             <span className="scroll-sparkle">✦</span>
-            <span className="scroll-prompt-text">Scroll Down to Enter the Royal Darbar</span>
+            <span className="scroll-prompt-text">{promptLabel}</span>
             <span className="scroll-sparkle">✦</span>
           </div>
           <div className="scroll-chevron-bounce">

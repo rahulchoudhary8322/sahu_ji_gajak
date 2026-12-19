@@ -54,6 +54,12 @@ if ($requestUri === '/api/order' || $requestUri === '/api/order.php') {
     exit();
 }
 
+// Route /api/website
+if ($requestUri === '/api/website' || $requestUri === '/api/website.php') {
+    require __DIR__ . '/api/website.php';
+    exit();
+}
+
 if (!headers_sent()) {
     header('Content-Type: application/json; charset=UTF-8');
 }

@@ -16,7 +16,8 @@ export default function ShopAllPage({
   onSelectCategory,
   onSelectProduct,
   onToggleWishlist,
-  wishlistItems = []
+  wishlistItems = [],
+  shopBanner = null
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState(selectedCategory || 'all');
@@ -131,10 +132,20 @@ export default function ShopAllPage({
     minPrice !== '' ||
     maxPrice !== '';
 
+  const bannerTitle = shopBanner?.title || 'Explore Our Royal Collection';
+  const bannerSubtitle = shopBanner?.subtitle || 'Discover the Authentic Taste of Tradition';
+  const bannerBgStyle = shopBanner?.image_url
+    ? {
+        backgroundImage: `linear-gradient(180deg, rgba(28, 4, 4, 0.72) 0%, rgba(42, 4, 4, 0.85) 100%), url('${shopBanner.image_url}')`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
+      }
+    : undefined;
+
   return (
     <div className="shop-all-page" id="shop-all">
       {/* Royal Palace Banner Header */}
-      <section className="shop-hero-banner">
+      <section className="shop-hero-banner" style={bannerBgStyle}>
         <div className="shop-banner-bg" aria-hidden="true" />
         <div className="shop-banner-flourish flank-left" aria-hidden="true" />
         <div className="shop-banner-flourish flank-right" aria-hidden="true" />
@@ -163,12 +174,12 @@ export default function ShopAllPage({
                 </defs>
               </svg>
             </div>
-            <h1 className="shop-main-heading">Explore Our Royal Collection</h1>
+            <h1 className="shop-main-heading">{bannerTitle}</h1>
           </div>
 
           <div className="shop-subtitle-wrapper">
             <span className="gold-dash dash-left" />
-            <p className="shop-subtitle">Discover the Authentic Taste of Tradition</p>
+            <p className="shop-subtitle">{bannerSubtitle}</p>
             <span className="gold-dash dash-right" />
           </div>
         </div>

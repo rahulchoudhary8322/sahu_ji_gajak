@@ -51,6 +51,16 @@ function mirrorWordPressUpload($rawUrl) {
     return $rawUrl;
 }
 
+function cleanShowcaseText($raw) {
+    $text = trim(strip_tags((string)$raw));
+    if ($text === '') {
+        return '';
+    }
+    $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    // Second pass handles double-encoded WooCommerce entities cleanly
+    return trim(html_entity_decode($decoded, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+}
+
 function formatProductImage($rawUrl, $productName = '') {
     $mirrored = mirrorWordPressUpload($rawUrl);
     return $mirrored !== '' ? $mirrored : '/assets/uploads/woocommerce-placeholder.webp';
@@ -230,9 +240,9 @@ try {
         $catNames = array_map(function($c) { return html_entity_decode($c['name'], ENT_QUOTES, 'UTF-8'); }, $prodCats);
         $primaryCategory = !empty($catNames) ? $catNames[0] : 'Royal Gajak';
 
-        // Genuine saved descriptions only (no fabricated boilerplate)
-        $rawDesc = trim(strip_tags($rp['description']));
-        $rawShort = trim(strip_tags($rp['short_description']));
+        // Genuine saved descriptions only (safely stripped and HTML-entity decoded)
+        $rawDesc = cleanShowcaseText($rp['description']);
+        $rawShort = cleanShowcaseText($rp['short_description']);
 
         // Net weight formatted from dedicated meta or _weight
         $nwVal = trim((string)($meta['_net_weight_value'] ?? ''));
@@ -246,16 +256,16 @@ try {
         if (!empty($meta['_product_ingredients'])) {
             $decodedIng = json_decode($meta['_product_ingredients'], true);
             if (is_array($decodedIng) && !empty($decodedIng)) {
-                $ingredients = array_values(array_filter(array_map('trim', $decodedIng)));
+                $ingredients = array_values(array_filter(array_map('cleanShowcaseText', $decodedIng)));
             } else {
-                $ingredients = array_values(array_filter(array_map('trim', explode(',', $meta['_product_ingredients']))));
+                $ingredients = array_values(array_filter(array_map('cleanShowcaseText', explode(',', $meta['_product_ingredients']))));
             }
         }
         $keyFeatures = [];
         if (!empty($meta['_product_key_features'])) {
             $decodedFeat = json_decode($meta['_product_key_features'], true);
             if (is_array($decodedFeat)) {
-                $keyFeatures = array_values(array_filter(array_map('trim', $decodedFeat)));
+                $keyFeatures = array_values(array_filter(array_map('cleanShowcaseText', $decodedFeat)));
             }
         }
 
@@ -326,18 +336,18 @@ try {
             'description' => $rawDesc,
             'ingredients' => $ingredients,
             'key_features' => $keyFeatures,
-            'shelf_life' => !empty($meta['_product_shelf_life']) ? trim($meta['_product_shelf_life']) : null,
-            'storage_instructions' => !empty($meta['_product_storage_instructions']) ? trim($meta['_product_storage_instructions']) : null,
-            'dietary_type' => !empty($meta['_product_dietary_type']) ? trim($meta['_product_dietary_type']) : null,
-            'allergen_info' => !empty($meta['_product_allergen_info']) ? trim($meta['_product_allergen_info']) : null,
-            'nutritional_info' => !empty($meta['_product_nutritional_info']) ? trim($meta['_product_nutritional_info']) : null,
-            'manufacturer' => !empty($meta['_product_manufacturer']) ? trim($meta['_product_manufacturer']) : null,
-            'manufacturer_address' => !empty($meta['_product_manufacturer_address']) ? trim($meta['_product_manufacturer_address']) : null,
-            'country_of_origin' => !empty($meta['_product_country_of_origin']) ? trim($meta['_product_country_of_origin']) : null,
-            'fssai_license' => !empty($meta['_product_fssai_license']) ? trim($meta['_product_fssai_license']) : null,
-            'seo_title' => !empty($meta['_product_seo_title']) ? trim($meta['_product_seo_title']) : null,
-            'meta_description' => !empty($meta['_product_meta_description']) ? trim($meta['_product_meta_description']) : null,
-            'search_keywords' => !empty($meta['_product_search_keywords']) ? trim($meta['_product_search_keywords']) : null,
+            'shelf_life' => !empty($meta['_product_shelf_life']) ? cleanShowcaseText($meta['_product_shelf_life']) : null,
+            'storage_instructions' => !empty($meta['_product_storage_instructions']) ? cleanShowcaseText($meta['_product_storage_instructions']) : null,
+            'dietary_type' => !empty($meta['_product_dietary_type']) ? cleanShowcaseText($meta['_product_dietary_type']) : null,
+            'allergen_info' => !empty($meta['_product_allergen_info']) ? cleanShowcaseText($meta['_product_allergen_info']) : null,
+            'nutritional_info' => !empty($meta['_product_nutritional_info']) ? cleanShowcaseText($meta['_product_nutritional_info']) : null,
+            'manufacturer' => !empty($meta['_product_manufacturer']) ? cleanShowcaseText($meta['_product_manufacturer']) : null,
+            'manufacturer_address' => !empty($meta['_product_manufacturer_address']) ? cleanShowcaseText($meta['_product_manufacturer_address']) : null,
+            'country_of_origin' => !empty($meta['_product_country_of_origin']) ? cleanShowcaseText($meta['_product_country_of_origin']) : null,
+            'fssai_license' => !empty($meta['_product_fssai_license']) ? cleanShowcaseText($meta['_product_fssai_license']) : null,
+            'seo_title' => !empty($meta['_product_seo_title']) ? cleanShowcaseText($meta['_product_seo_title']) : null,
+            'meta_description' => !empty($meta['_product_meta_description']) ? cleanShowcaseText($meta['_product_meta_description']) : null,
+            'search_keywords' => !empty($meta['_product_search_keywords']) ? cleanShowcaseText($meta['_product_search_keywords']) : null,
             'amazon_url' => $amazonCheck['valid'] ? $amazonCheck['url'] : '',
             'amazon_available' => $amazonAvailable,
             'is_bestseller' => $isFeatured,

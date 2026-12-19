@@ -1,6 +1,7 @@
 import React from 'react';
 import '../styles/RoyalCollection.css';
 import AmazonPurchaseActions from './AmazonPurchaseActions';
+import { decodeHtmlEntities, formatNetWeight } from '../utils/textSanitizer';
 
 /**
  * Our Royal Collection - Featured Showcase Grid
@@ -11,12 +12,19 @@ export default function RoyalCollection({
   isLoading = false,
   onToggleWishlist,
   wishlistItems = [],
-  onSelectProduct
+  onSelectProduct,
+  collectionBanner = null
 }) {
+  const headingText = collectionBanner?.title || 'Our Royal Collection';
+  const subtitleText = collectionBanner?.subtitle || 'Taste the Royal Tradition';
+  const backdropStyle = collectionBanner?.image_url
+    ? { backgroundImage: `linear-gradient(180deg, rgba(253, 248, 237, 0.18) 0%, rgba(250, 242, 224, 0.35) 50%, rgba(246, 235, 212, 0.50) 100%), url('${collectionBanner.image_url}')` }
+    : undefined;
+
   return (
     <section className="royal-collection-section" id="shop">
       {/* Scenic Palace Backdrop Layer */}
-      <div className="collection-palace-bg-layer" aria-hidden="true" />
+      <div className="collection-palace-bg-layer" style={backdropStyle} aria-hidden="true" />
 
       {/* Left and Right Royal Palace Architectural Flanks */}
       <div className="collection-palace-flank flank-left" aria-hidden="true">
@@ -61,7 +69,7 @@ export default function RoyalCollection({
 
             <div className="badge-text-row">
               <span className="badge-flourish-wing wing-left">❖</span>
-              <h2 className="collection-main-heading">Our Royal Collection</h2>
+              <h2 className="collection-main-heading">{headingText}</h2>
               <span className="badge-flourish-wing wing-right">❖</span>
             </div>
           </div>
@@ -69,7 +77,7 @@ export default function RoyalCollection({
           {/* Subtitle with Royal Golden Divider Lines */}
           <div className="collection-subtitle-row">
             <span className="sub-gold-line line-left" />
-            <p className="collection-subtitle">Taste the Royal Tradition</p>
+            <p className="collection-subtitle">{subtitleText}</p>
             <span className="sub-gold-line line-right" />
           </div>
         </div>
@@ -88,6 +96,8 @@ export default function RoyalCollection({
           {products.map((product) => {
             const isWishlisted = wishlistItems.some((w) => w.id === product.id);
             const hasPrice = Number(product.price) > 0;
+            const cleanName = decodeHtmlEntities(product.name);
+            const netWeight = formatNetWeight(product);
 
             return (
               <div
@@ -118,7 +128,7 @@ export default function RoyalCollection({
                 <div className="product-image-frame">
                   <img
                     src={product.image || '/assets/uploads/woocommerce-placeholder.webp'}
-                    alt={product.image_alt || product.name}
+                    alt={decodeHtmlEntities(product.image_alt || cleanName)}
                     className="product-thumbnail"
                     loading="eager"
                     onError={(e) => {
@@ -133,10 +143,10 @@ export default function RoyalCollection({
 
                 {/* Product Info */}
                 <div className="product-details">
-                  <h3 className="product-name" title={product.name}>{product.name}</h3>
+                  <h3 className="product-name" title={cleanName}>{cleanName}</h3>
 
                   {/* Price Row */}
-                  {(hasPrice || product.weight) && (
+                  {(hasPrice || netWeight) && (
                     <div className="product-price-row">
                       {hasPrice && (
                         <>
@@ -147,8 +157,8 @@ export default function RoyalCollection({
                           )}
                         </>
                       )}
-                      {product.weight && (
-                        <span className="weight-badge">{product.weight}</span>
+                      {netWeight && (
+                        <span className="weight-badge">{netWeight}</span>
                       )}
                     </div>
                   )}

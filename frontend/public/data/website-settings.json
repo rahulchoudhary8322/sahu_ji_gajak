@@ -1,0 +1,136 @@
+{
+    "status": "success",
+    "updated_at": "2026-12-19 08:30:15",
+    "contact": {
+        "business_name": "Sahu Ji Gajak",
+        "email": "sahujigajakbhandar123@gmail.com",
+        "mobile": "+91 9783935353",
+        "whatsapp": "+91 9783935353",
+        "address": "Jaipur, Rajasthan - 302001",
+        "google_maps_url": "",
+        "opening_hours": ""
+    },
+    "social": {
+        "instagram": {
+            "enabled": false,
+            "url": ""
+        },
+        "facebook": {
+            "enabled": false,
+            "url": ""
+        },
+        "youtube": {
+            "enabled": false,
+            "url": ""
+        },
+        "whatsapp": {
+            "enabled": true,
+            "url": "https://wa.me/919783935353"
+        },
+        "amazon_store": {
+            "enabled": false,
+            "url": ""
+        }
+    },
+    "footer": {
+        "logo_url": "/assets/royal-logo-badge.png",
+        "logo_id": 0,
+        "brand_description": "A royal treat, crafted with love and tradition.",
+        "copyright_text": "© 2026 Sahu Ji Gajak. All Rights Reserved.",
+        "quick_links": [
+            {
+                "label": "Home",
+                "target": "#home",
+                "enabled": true
+            },
+            {
+                "label": "Shop All",
+                "target": "#shop-all",
+                "enabled": true
+            },
+            {
+                "label": "About",
+                "target": "#about",
+                "enabled": true
+            },
+            {
+                "label": "Gallery",
+                "target": "#gallery",
+                "enabled": true
+            }
+        ],
+        "policy_links": [
+            {
+                "key": "contact",
+                "label": "Contact Us",
+                "enabled": true
+            },
+            {
+                "key": "faqs",
+                "label": "FAQs",
+                "enabled": true
+            },
+            {
+                "key": "shipping",
+                "label": "Shipping Info",
+                "enabled": true
+            },
+            {
+                "key": "returns",
+                "label": "Returns & Refunds",
+                "enabled": true
+            }
+        ]
+    },
+    "banners": [
+        {
+            "id": "collection-bg",
+            "banner_type": "collection",
+            "device_target": "all",
+            "title": "Our Royal Collection",
+            "subtitle": "Taste the Royal Tradition",
+            "image_url": "/assets/royal-palace-bg.jpg",
+            "button_text": "",
+            "button_url": "",
+            "enabled": true,
+            "display_order": 1
+        },
+        {
+            "id": "heritage-banner",
+            "banner_type": "promotional",
+            "device_target": "all",
+            "title": "A Legacy of Tradition",
+            "subtitle": "For generations, Sahu Ji Gajak has been synonymous with purity, taste and tradition. Made with the finest ingredients and traditional recipes, our gajak brings the royal taste of India to your home.",
+            "image_url": "/assets/heritage/heritage-plate.jpg",
+            "button_text": "Know More",
+            "button_url": "#about",
+            "enabled": true,
+            "display_order": 2
+        },
+        {
+            "id": "shop-all-banner",
+            "banner_type": "inner_page",
+            "device_target": "all",
+            "title": "Explore Our Royal Collection",
+            "subtitle": "Discover the Authentic Taste of Tradition",
+            "image_url": "",
+            "button_text": "",
+            "button_url": "",
+            "enabled": true,
+            "display_order": 3
+        }
+    ],
+    "hero_animation": {
+        "enabled": true,
+        "desktop": {
+            "frame_count": 120,
+            "scroll_prompt_text": "Scroll to Enter Royal Darbar",
+            "custom_frames": {}
+        },
+        "mobile": {
+            "frame_count": 121,
+            "scroll_prompt_text": "Scroll to Enter Royal Darbar",
+            "custom_frames": {}
+        }
+    }
+}

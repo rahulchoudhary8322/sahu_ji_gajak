@@ -8,10 +8,11 @@ export default function AdminSidebar({
   isOpen = false,
   onClose
 }) {
-  // Primary showcase management modules only (orders, shipping, payments, coupons hidden)
+  // Primary showcase & website management modules
   const navItems = [
     { id: 'products', label: 'Products', icon: '🍯', badge: null },
     { id: 'categories', label: 'Categories', icon: '🏷️', badge: null },
+    { id: 'website', label: 'Website Management', icon: '🌐', badge: null },
   ];
 
   return (

@@ -3,6 +3,7 @@ import '../styles/ProductDetailPage.css';
 import AmazonPurchaseActions from './AmazonPurchaseActions';
 import ShowcaseProductCard from './ShowcaseProductCard';
 import { getRelatedProducts } from '../utils/recommendations';
+import { decodeHtmlEntities, formatNetWeight } from '../utils/textSanitizer';
 
 /**
  * Royal Product Detail Page (Genuine Admin-Saved Showcase + Amazon Redirect)
@@ -67,12 +68,23 @@ export default function ProductDetailPage({
   const [activeMedia, setActiveMedia] = useState(galleryMedia[0]);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
 
+  // Clean decoded product copy & genuine net weight
+  const productName = decodeHtmlEntities(product.name);
+  const productCategory = decodeHtmlEntities(product.category);
+  const productShortDesc = decodeHtmlEntities(product.short_description);
+  const productDescription = decodeHtmlEntities(product.description);
+  const netWeight = formatNetWeight(product);
+
   // Build available bottom tabs strictly from non-empty genuine admin data
-  const keyFeatures = Array.isArray(product.key_features) ? product.key_features.filter(Boolean) : [];
-  const ingredients = Array.isArray(product.ingredients) ? product.ingredients.filter(Boolean) : [];
-  const hasDescriptionContent = Boolean(product.description || product.short_description || keyFeatures.length > 0);
+  const keyFeatures = Array.isArray(product.key_features)
+    ? product.key_features.map(decodeHtmlEntities).filter(Boolean)
+    : [];
+  const ingredients = Array.isArray(product.ingredients)
+    ? product.ingredients.map(decodeHtmlEntities).filter(Boolean)
+    : [];
+  const hasDescriptionContent = Boolean(productDescription || productShortDesc || keyFeatures.length > 0);
   const hasFoodDetails = Boolean(
-    product.weight ||
+    netWeight ||
     product.shelf_life ||
     product.storage_instructions ||
     product.dietary_type ||
@@ -165,14 +177,14 @@ export default function ProductDetailPage({
           <button className="breadcrumb-link" onClick={onNavigateShop || onBack}>
             Shop All
           </button>
-          {product.category && (
+          {productCategory && (
             <>
               <span className="breadcrumb-sep">/</span>
-              <span className="breadcrumb-cat">{product.category}</span>
+              <span className="breadcrumb-cat">{productCategory}</span>
             </>
           )}
           <span className="breadcrumb-sep">/</span>
-          <span className="breadcrumb-current">{product.name}</span>
+          <span className="breadcrumb-current">{productName}</span>
         </div>
       </div>
 
@@ -263,7 +275,7 @@ export default function ProductDetailPage({
                 )}
                 {product.country_of_origin && (
                   <div className="trust-item">
-                    <span className="trust-icon">🇮🇳</span>
+                    <span className="trust-icon">📍</span>
                     <div className="trust-text">
                       <strong>{product.country_of_origin}</strong>
                       <span>Country of Origin</span>
@@ -286,15 +298,15 @@ export default function ProductDetailPage({
           {/* RIGHT COLUMN: GENUINE PRODUCT INFO & AMAZON REDIRECT */}
           <div className="showcase-right-col">
             <div className="product-meta-header">
-              {product.category && (
-                <span className="product-category-tag">{product.category}</span>
+              {productCategory && (
+                <span className="product-category-tag">{productCategory}</span>
               )}
               {product.dietary_type && (
-                <span className="product-origin-tag">✦ {product.dietary_type}</span>
+                <span className="product-origin-tag">✦ {decodeHtmlEntities(product.dietary_type)}</span>
               )}
             </div>
 
-            <h1 className="product-title">{product.name}</h1>
+            <h1 className="product-title">{productName}</h1>
 
             {product.sku && (
               <div className="product-rating-strip">
@@ -318,19 +330,19 @@ export default function ProductDetailPage({
               </div>
             )}
 
-            {/* Net Weight (if supplied) */}
-            {product.weight && (
+            {/* Net Weight (genuine saved product weight) */}
+            {netWeight && (
               <div className="option-section-block">
                 <div className="option-label-row">
                   <span className="option-label">Net Weight:</span>
-                  <span className="option-selected-hint"><strong>{product.weight}</strong></span>
+                  <span className="option-selected-hint"><strong>{netWeight}</strong></span>
                 </div>
               </div>
             )}
 
             {/* Short Description (if supplied) */}
-            {product.short_description && (
-              <p className="product-short-desc">{product.short_description}</p>
+            {productShortDesc && (
+              <p className="product-short-desc">{productShortDesc}</p>
             )}
 
             {/* Amazon Purchase Actions + Wishlist */}
@@ -379,18 +391,18 @@ export default function ProductDetailPage({
             <div className="tab-content-panel">
               {activeTab === 'description' && hasDescriptionContent && (
                 <div className="tab-pane-fade">
-                  {(product.description || product.short_description) && (
+                  {(productDescription || productShortDesc) && (
                     <>
                       <h3 className="tab-pane-title">Product Description</h3>
                       <p className="tab-pane-text" style={{ whiteSpace: 'pre-line' }}>
-                        {product.description || product.short_description}
+                        {productDescription || productShortDesc}
                       </p>
                     </>
                   )}
                   {keyFeatures.length > 0 && (
-                    <div style={{ marginTop: (product.description || product.short_description) ? '18px' : '0' }}>
+                    <div style={{ marginTop: (productDescription || productShortDesc) ? '18px' : '0' }}>
                       <h3 className="tab-pane-title">Key Features</h3>
-                      <ul className="key-features-list" style={{ margin: '10px 0 0', paddingLeft: '20px', color: '#4E2A17', lineHeight: 1.7 }}>
+                      <ul className="key-features-list">
                         {keyFeatures.map((feat, idx) => (
                           <li key={idx}>{feat}</li>
                         ))}
@@ -418,64 +430,64 @@ export default function ProductDetailPage({
                 <div className="tab-pane-fade">
                   <h3 className="tab-pane-title">Food &amp; Manufacturer Information</h3>
                   <div className="details-specs-table">
-                    {product.weight && (
+                    {netWeight && (
                       <div className="spec-row">
                         <span className="spec-key">Net Weight:</span>
-                        <span className="spec-val">{product.weight}</span>
+                        <span className="spec-val">{netWeight}</span>
                       </div>
                     )}
                     {product.dietary_type && (
                       <div className="spec-row">
                         <span className="spec-key">Dietary Type:</span>
-                        <span className="spec-val">{product.dietary_type}</span>
+                        <span className="spec-val">{decodeHtmlEntities(product.dietary_type)}</span>
                       </div>
                     )}
                     {product.shelf_life && (
                       <div className="spec-row">
                         <span className="spec-key">Shelf Life:</span>
-                        <span className="spec-val">{product.shelf_life}</span>
+                        <span className="spec-val">{decodeHtmlEntities(product.shelf_life)}</span>
                       </div>
                     )}
                     {product.storage_instructions && (
                       <div className="spec-row">
                         <span className="spec-key">Storage Instructions:</span>
-                        <span className="spec-val">{product.storage_instructions}</span>
+                        <span className="spec-val">{decodeHtmlEntities(product.storage_instructions)}</span>
                       </div>
                     )}
                     {product.allergen_info && (
                       <div className="spec-row">
                         <span className="spec-key">Allergen Information:</span>
-                        <span className="spec-val">{product.allergen_info}</span>
+                        <span className="spec-val">{decodeHtmlEntities(product.allergen_info)}</span>
                       </div>
                     )}
                     {product.nutritional_info && (
                       <div className="spec-row">
                         <span className="spec-key">Nutritional Information:</span>
-                        <span className="spec-val" style={{ whiteSpace: 'pre-line' }}>{product.nutritional_info}</span>
+                        <span className="spec-val" style={{ whiteSpace: 'pre-line' }}>{decodeHtmlEntities(product.nutritional_info)}</span>
                       </div>
                     )}
                     {product.manufacturer && (
                       <div className="spec-row">
                         <span className="spec-key">Manufacturer / Packer Name:</span>
-                        <span className="spec-val">{product.manufacturer}</span>
+                        <span className="spec-val">{decodeHtmlEntities(product.manufacturer)}</span>
                       </div>
                     )}
                     {product.manufacturer_address && (
                       <div className="spec-row">
                         <span className="spec-key">Manufacturer Address:</span>
-                        <span className="spec-val" style={{ whiteSpace: 'pre-line' }}>{product.manufacturer_address}</span>
+                        <span className="spec-val" style={{ whiteSpace: 'pre-line' }}>{decodeHtmlEntities(product.manufacturer_address)}</span>
                       </div>
                     )}
                     {product.country_of_origin && (
                       <div className="spec-row">
                         <span className="spec-key">Country of Origin:</span>
-                        <span className="spec-val">{product.country_of_origin}</span>
+                        <span className="spec-val">{decodeHtmlEntities(product.country_of_origin)}</span>
                       </div>
                     )}
                     {product.fssai_license && (
                       <div className="spec-row">
                         <span className="spec-key">FSSAI License Number:</span>
-                        <span className="spec-val">{product.fssai_license}</span>
+                        <span className="spec-val">{decodeHtmlEntities(product.fssai_license)}</span>
                       </div>
                     )}
                   </div>

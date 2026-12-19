@@ -1,5 +1,6 @@
 import React from 'react';
 import AmazonPurchaseActions from './AmazonPurchaseActions';
+import { decodeHtmlEntities, formatNetWeight } from '../utils/textSanitizer';
 
 /**
  * Shared Royal Showcase Product Card
@@ -16,6 +17,9 @@ export default function ShowcaseProductCard({
 }) {
   if (!product) return null;
 
+  const cleanName = decodeHtmlEntities(product.name);
+  const cleanCategory = decodeHtmlEntities(product.category);
+  const netWeight = formatNetWeight(product);
   const displayPrice = product.selling_price ?? product.price;
   const displayMrp = product.mrp ?? product.regular_price;
   const showMrpComparison =
@@ -77,13 +81,13 @@ export default function ShowcaseProductCard({
 
       {/* Product Details */}
       <div className="product-card-body">
-        <span className="product-card-category">{product.category}</span>
-        <h3 className="product-card-name" title={product.name}>
-          {product.name}
+        <span className="product-card-category">{cleanCategory}</span>
+        <h3 className="product-card-name" title={cleanName}>
+          {cleanName}
         </h3>
 
         {/* Price & Weight Row */}
-        {(Number(displayPrice) > 0 || product.weight) && (
+        {(Number(displayPrice) > 0 || netWeight) && (
           <div className="product-price-row">
             {Number(displayPrice) > 0 && (
               <div className="price-tag-group">
@@ -94,9 +98,9 @@ export default function ShowcaseProductCard({
                 )}
               </div>
             )}
-            {product.weight && (
+            {netWeight && (
               <span className="product-weight-pill">
-                {product.weight}
+                {netWeight}
               </span>
             )}
           </div>

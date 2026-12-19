@@ -20,8 +20,11 @@ export default function Navbar({
   onNavigateCart,
   onNavigateWishlist,
   onNavigateSection,
-  onSelectCategory
+  onSelectCategory,
+  contact = {}
 }) {
+  const helplinePhone = contact.mobile || '+91 9783935353';
+  const drawerBrandTitle = (contact.business_name || 'SAHU JI GAJAK').toUpperCase();
   const [active, setActive] = useState(activeItem);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileShopOpen, setMobileShopOpen] = useState(false);
@@ -508,7 +511,7 @@ export default function Navbar({
                   alt="Sahu Ji Gajak"
                   className="drawer-logo-img"
                 />
-                <span className="drawer-title">SAHU JI GAJAK</span>
+                <span className="drawer-title">{drawerBrandTitle}</span>
               </div>
               <button
                 className="drawer-close-btn"
@@ -639,7 +642,12 @@ export default function Navbar({
 
             <div className="drawer-footer">
               <div className="royal-seal">✦ THE HERITAGE OF ROYAL SWEETS ✦</div>
-              <p className="drawer-phone">Royal Helpline: +91 98765 43210</p>
+              <p className="drawer-phone">
+                Helpline:{' '}
+                <a href={`tel:${helplinePhone.replace(/[^+\d]/g, '')}`} style={{ color: '#F5C65B', textDecoration: 'underline' }}>
+                  {helplinePhone}
+                </a>
+              </p>
             </div>
           </div>
         </div>

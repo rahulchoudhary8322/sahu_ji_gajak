@@ -7,7 +7,14 @@ import '../styles/HeritageSection.css';
  * - Left: Golden plate with Gajak set against royal palace outlines
  * - Right: Heading with golden flourish, authentic legacy description, and "Know More ->" button
  */
-export default function HeritageSection({ onOpenAbout }) {
+export default function HeritageSection({ onOpenAbout, heritageBanner = null }) {
+  const plateImg = heritageBanner?.image_url || '/assets/heritage/heritage-plate.jpg';
+  const titleText = heritageBanner?.title || 'A Legacy of Tradition';
+  const descText =
+    heritageBanner?.subtitle ||
+    'For generations, Sahu Ji Gajak has been synonymous with purity, taste and tradition. Made with the finest ingredients and traditional recipes, our gajak brings the royal taste of India to your home.';
+  const buttonLabel = heritageBanner?.button_text || 'Know More';
+
   return (
     <section className="royal-heritage-section" id="about">
       <div className="heritage-bg-overlay" aria-hidden="true" />
@@ -18,10 +25,14 @@ export default function HeritageSection({ onOpenAbout }) {
           <div className="heritage-plate-frame">
             <div className="plate-halo-glow" />
             <img
-              src="/assets/heritage/heritage-plate.jpg"
-              alt="Traditional Royal Gajak on Antique Brass Platter"
+              src={plateImg}
+              alt={titleText}
               className="heritage-plate-img"
               loading="eager"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/assets/heritage/heritage-plate.jpg';
+              }}
             />
           </div>
         </div>
@@ -29,19 +40,14 @@ export default function HeritageSection({ onOpenAbout }) {
         {/* Right Side: Royal Story & Content */}
         <div className="heritage-text-column">
           <div className="heritage-heading-wrapper">
-            <h2 className="heritage-title">A Legacy of Tradition</h2>
+            <h2 className="heritage-title">{titleText}</h2>
             <div className="heritage-gold-flourish">
               <span className="flourish-bar" />
               <span className="flourish-diamond">◆</span>
             </div>
           </div>
 
-          <p className="heritage-description">
-            For generations, Sahu Ji Gajak has been synonymous with purity,
-            taste and tradition. Made with the finest ingredients and
-            traditional recipes, our gajak brings the royal taste of India to
-            your home.
-          </p>
+          <p className="heritage-description">{descText}</p>
 
           {/* Heritage Key Pillars */}
           <div className="heritage-pillars-grid">
@@ -70,7 +76,7 @@ export default function HeritageSection({ onOpenAbout }) {
               onClick={onOpenAbout}
               title="Know More About Our Royal Heritage"
             >
-              <span>Know More</span>
+              <span>{buttonLabel}</span>
               <svg viewBox="0 0 20 20" fill="none" className="know-more-arrow">
                 <path
                   d="M4 10H16M16 10L11 5M16 10L11 15"
